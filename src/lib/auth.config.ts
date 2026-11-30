@@ -8,6 +8,9 @@ function getPortalIdFromPath(pathname: string) {
 }
 
 export const authConfig = {
+  // trust the incoming Host; canonical URL still comes from AUTH_URL/NEXTAUTH_URL.
+  // Required for self-hosted/localhost + reverse proxies (avoids authjs UntrustedHost).
+  trustHost: true,
   pages: {
     signIn: "/auth/signin",
     error: "/auth/signin",
