@@ -321,7 +321,7 @@ export default function DashboardTodayWork({
                   {/* Left: Info */}
                   <Link
                     href={item.href}
-                    className="flex min-w-0 items-center gap-3 flex-1"
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--panel)]"
                   >
                     <div className={`rounded-lg p-2 shrink-0 ${isHigh ? 'bg-red-500/10 text-red-500' : 'bg-amber-500/10 text-amber-500'}`}>
                       <AlertTriangle className="h-4 w-4" />
@@ -382,7 +382,7 @@ export default function DashboardTodayWork({
                       {item.type === 'released' && item.shipmentId && (
                         <Link
                           href={`/dashboard/transits/new?shipmentId=${item.shipmentId}`}
-                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-[var(--accent-gold)] text-white font-semibold hover:opacity-90 transition-all shadow-xs"
+                          className="flex min-h-11 items-center gap-1 rounded-lg bg-[var(--accent-gold)] px-2.5 py-1 text-xs font-semibold text-[var(--text-on-gold)] transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
                           title="Assign to final transit leg"
                         >
                           <Route className="h-3.5 w-3.5" />
@@ -393,7 +393,7 @@ export default function DashboardTodayWork({
                       {item.type === 'dispatch' && (
                         <Link
                           href="/dashboard/dispatches"
-                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold hover:bg-amber-500/20 transition-all"
+                          className="flex min-h-11 items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 transition-colors hover:bg-amber-500/20 dark:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
                           title="Open Dispatch operations"
                         >
                           <Truck className="h-3.5 w-3.5" />
@@ -404,7 +404,7 @@ export default function DashboardTodayWork({
                       {item.type === 'container' && (
                         <Link
                           href={item.href}
-                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold hover:bg-blue-500/20 transition-all"
+                          className="flex min-h-11 items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-500/20 dark:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
                           title="Track Ocean Route"
                         >
                           <Ship className="h-3.5 w-3.5" />

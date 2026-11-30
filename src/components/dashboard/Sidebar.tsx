@@ -544,10 +544,12 @@ function CollapsibleAdminSection({
 	collapsed,
 	onToggleCollapsed,
 	isSidebarCollapsed,
+	isMobile = false,
 }: NavSectionProps & {
 	collapsed: boolean;
 	onToggleCollapsed: () => void;
 	isSidebarCollapsed?: boolean;
+	isMobile?: boolean;
 }) {
 	const visibleItems = filterNavigationItems(items, role);
 	const SectionIcon = sectionIcons.Admin;
@@ -576,32 +578,25 @@ function CollapsibleAdminSection({
 
 	return (
 		<div className="mb-0.5">
-			<div
-				className="mt-1 flex cursor-pointer items-center justify-between px-4 py-1"
+			<button
+				type="button"
+				className="mt-1 flex min-h-11 w-full items-center justify-between rounded-lg px-4 py-1 text-left transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-inset"
 				onClick={onToggleCollapsed}
+				aria-expanded={!collapsed}
+				aria-controls={isMobile ? 'dashboard-admin-navigation-mobile' : 'dashboard-admin-navigation'}
 			>
 				<span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-[0.5px] text-[var(--text-secondary)]">
 					{SectionIcon && <SectionIcon className="h-3 w-3" />}
 					Admin
 				</span>
-				<JacxiButton
-					type="button"
-					variant="outline"
-					tone="primary"
-					onClick={(event) => {
-						event.stopPropagation();
-						onToggleCollapsed();
-					}}
-					style={{ fontFamily: 'inherit' }}
-					className="!h-6 !w-6 !min-h-0 !min-w-0 !rounded-md !border-0 !bg-transparent !p-0.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--text-primary)] !shadow-none"
-					aria-label={collapsed ? 'Expand admin navigation' : 'Collapse admin navigation'}
-				>
+				<span aria-hidden="true" className="flex h-6 w-6 items-center justify-center text-[var(--text-secondary)]">
 					{collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
-				</JacxiButton>
-			</div>
+				</span>
+			</button>
 			<AnimatePresence initial={false}>
 				{!collapsed && (
 					<motion.div
+						id={isMobile ? 'dashboard-admin-navigation-mobile' : 'dashboard-admin-navigation'}
 						initial={{ height: 0, opacity: 0 }}
 						animate={{ height: 'auto', opacity: 1 }}
 						exit={{ height: 0, opacity: 0 }}
@@ -750,7 +745,7 @@ function SidebarContent({
 				<NavSection title="Settings" items={settingsNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
 
 				{/* Admin / Internal Section */}
-				<CollapsibleAdminSection items={adminNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={adminCollapsed} onToggleCollapsed={onToggleAdminCollapsed} isSidebarCollapsed={collapsed} />
+				<CollapsibleAdminSection items={adminNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={adminCollapsed} onToggleCollapsed={onToggleAdminCollapsed} isSidebarCollapsed={collapsed} isMobile={isMobile} />
 
 			</div>
 			{collapsed ? (

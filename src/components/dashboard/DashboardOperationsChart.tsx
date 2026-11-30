@@ -161,7 +161,7 @@ export default function DashboardOperationsChart({
               onClick={() => setActiveTab('trends')}
               aria-pressed={activeTab === 'trends'}
               style={{ fontFamily: 'inherit' }}
-              className={`!inline-flex !min-h-8 !items-center !gap-1.5 !rounded-lg !px-2.5 !py-1.5 !text-xs !font-medium !border-transparent shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
+              className={`!inline-flex !min-h-11 sm:!min-h-8 !items-center !gap-1.5 !rounded-lg !px-2.5 !py-1.5 !text-xs !font-medium !border-transparent shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
                 activeTab === 'trends'
                   ? '!bg-[var(--panel)] !text-[var(--accent-gold-text)] shadow-xs'
                   : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
@@ -177,7 +177,7 @@ export default function DashboardOperationsChart({
               onClick={() => setActiveTab('status')}
               aria-pressed={activeTab === 'status'}
               style={{ fontFamily: 'inherit' }}
-              className={`!inline-flex !min-h-8 !items-center !gap-1.5 !rounded-lg !px-2.5 !py-1.5 !text-xs !font-medium !border-transparent shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
+              className={`!inline-flex !min-h-11 sm:!min-h-8 !items-center !gap-1.5 !rounded-lg !px-2.5 !py-1.5 !text-xs !font-medium !border-transparent shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
                 activeTab === 'status'
                   ? '!bg-[var(--panel)] !text-[var(--accent-gold-text)] shadow-xs'
                   : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
@@ -193,7 +193,7 @@ export default function DashboardOperationsChart({
               onClick={() => setActiveTab('containers')}
               aria-pressed={activeTab === 'containers'}
               style={{ fontFamily: 'inherit' }}
-              className={`!inline-flex !min-h-8 !items-center !gap-1.5 !rounded-lg !px-2.5 !py-1.5 !text-xs !font-medium !border-transparent shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
+              className={`!inline-flex !min-h-11 sm:!min-h-8 !items-center !gap-1.5 !rounded-lg !px-2.5 !py-1.5 !text-xs !font-medium !border-transparent shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
                 activeTab === 'containers'
                   ? '!bg-[var(--panel)] !text-[var(--accent-gold-text)] shadow-xs'
                   : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
@@ -216,7 +216,7 @@ export default function DashboardOperationsChart({
                   onClick={() => setTrendPeriod(period)}
                   aria-label={`Show ${period.toUpperCase()} trends`}
                   style={{ fontFamily: 'inherit' }}
-                  className={`!min-h-8 !min-w-8 !px-2.5 !py-1.5 !rounded-md !text-[11px] !font-semibold shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
+                  className={`!min-h-11 sm:!min-h-8 !min-w-11 sm:!min-w-8 !px-2.5 !py-1.5 !rounded-md !text-[11px] !font-semibold shadow-none transition-all duration-200 cursor-pointer focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] ${
                     trendPeriod === period
                       ? '!bg-[var(--panel)] !text-[var(--accent-gold-text)] shadow-xs !border !border-[var(--border)]'
                       : '!bg-transparent !border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'

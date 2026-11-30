@@ -21,7 +21,7 @@ import AdminCopilotDrawer from '@/components/dashboard/AdminCopilotDrawer';
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const mainContentRef = useRef<HTMLElement>(null);
+  const mainContentRef = useRef<HTMLDivElement>(null);
   const { registerWrapper, unregisterWrapper } = useLenisWrapper();
 
   // Auto-close mobile drawer when route changes
@@ -75,12 +75,13 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         <Sidebar mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
 
         {/* Main Content - This is the scroll container for Lenis */}
-        <main
+        <div
           ref={mainContentRef}
+          aria-label="Dashboard workspace"
           className="dashboard-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-[var(--background)] pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-0"
         >
           {children}
-        </main>
+        </div>
       </JXBox>
 
       {/* Mobile Bottom Navigation */}

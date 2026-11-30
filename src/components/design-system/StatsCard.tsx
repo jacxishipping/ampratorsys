@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { JXBox } from '@jacxishippingorg/jx-ui-react';
 import { ReactNode, useState, useEffect } from 'react';
 import { useTheme } from '@/hooks/useTheme';
@@ -40,6 +40,7 @@ export default function StatsCard({
 }: StatsCardProps) {
 	const { density } = useTheme();
 	const isCompact = density === 'compact';
+	const reduceMotion = useReducedMotion();
 	const [isVisible, setIsVisible] = useState(false);
 
 	useEffect(() => {
@@ -111,13 +112,13 @@ export default function StatsCard({
 
 	return (
 		<motion.div
-			initial={{ opacity: 0 }}
-			animate={{ opacity: isVisible ? 1 : 0 }}
+			initial={{ opacity: 0, y: 4 }}
+			animate={{ opacity: reduceMotion || isVisible ? 1 : 0, y: reduceMotion || isVisible ? 0 : 4 }}
 			// Round 3 F7: a 0.6 s fade left KPI values near-invisible long
 			// enough to be caught by screenshots (and by a glance) on slow
 			// pages. Keep the fade, but make it short so values are legible
 			// promptly.
-			transition={{ duration: 0.25 }}
+			transition={{ duration: reduceMotion ? 0 : 0.25, ease: 'easeOut' }}
 		>
 			<JXBox
 				component="article"

@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from 'react';
+import { ReactNode, useId } from 'react';
 import { JXBox } from '@jacxishippingorg/jx-ui-react';
 import { cn } from '@/lib/utils';
 
@@ -16,7 +16,7 @@ export function DashboardSurface({ children, className, noPadding = false }: Das
 			padding="none"
 			border={false}
 			className={cn(
-				'dashboard-surface relative mx-auto flex w-full max-w-[1380px] flex-col gap-6 px-4 pt-4 pb-24 sm:px-5 md:px-8 md:pb-4',
+				'dashboard-surface relative mx-auto flex w-full max-w-[1380px] flex-col gap-4 px-4 pt-4 pb-24 sm:px-5 md:gap-5 md:px-8 md:pb-5 lg:gap-6',
 				'text-[var(--text-primary)]',
 				'min-w-0 overflow-hidden',
 				'animate-fade-in-up',
@@ -51,25 +51,24 @@ export function DashboardHeader({ title, description, meta, actions, className }
 			surface="elevated"
 			padding="none"
 			className={cn(
-				'dashboard-header flex flex-col gap-3 !rounded-2xl border px-4 py-4 text-[var(--text-primary)]',
+				'dashboard-header flex flex-col gap-4 !rounded-2xl border px-4 py-4 text-[var(--text-primary)]',
 				'sm:flex-row sm:items-center sm:justify-between',
-				'glass-gold',
 				className,
 			)}
 			style={{
-				borderColor: 'var(--border)',
-				borderTop: '2px solid rgba(var(--accent-gold-rgb), 0.3)',
-				boxShadow: '0 12px 30px rgba(var(--text-primary-rgb),0.08)',
+				borderColor: 'rgba(var(--accent-gold-rgb), 0.24)',
+				backgroundColor: 'var(--panel)',
+				boxShadow: '0 8px 24px rgba(var(--text-primary-rgb),0.06)',
 				fontFamily: 'inherit',
 			}}
 		>
-			<div className="flex flex-col gap-1">
-				<h1 className="text-[1.05rem] font-semibold leading-tight text-[var(--text-primary)] md:text-[1.25rem]">
+			<div className="min-w-0 flex-1">
+				<h1 className="text-balance text-[1.05rem] font-semibold leading-tight text-[var(--text-primary)] md:text-[1.25rem]">
 					{title}
 				</h1>
-				{description && <p className="text-[0.9rem] text-[var(--text-secondary)]">{description}</p>}
+				{description && <p className="mt-1 max-w-[70ch] text-[0.9rem] leading-relaxed text-[var(--text-secondary)]">{description}</p>}
 			</div>
-			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+			<div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
 				{meta && meta.length > 0 && (
 					<div className="flex flex-wrap gap-2 text-sm text-[var(--text-secondary)]">
 						{meta.map((item) => (
@@ -125,9 +124,13 @@ export function DashboardPanel({
 	fullHeight = false,
 	footer,
 }: DashboardPanelProps) {
+	const titleId = useId().replace(/:/g, '');
+	const hasHeader = Boolean(title || description || actions);
+
 	return (
 		<JXBox
 			component="section"
+			aria-labelledby={title ? titleId : undefined}
 			surface="elevated"
 			padding="none"
 			className={cn(
@@ -137,16 +140,15 @@ export function DashboardPanel({
 				className,
 			)}
 			style={{
-				borderTop: '2px solid rgba(var(--accent-gold-rgb), 0.3)',
-				boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 28px rgba(var(--text-primary-rgb), 0.06)',
+				boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(var(--text-primary-rgb), 0.05)',
 				maxWidth: '100%',
 				fontFamily: 'inherit',
 			}}
 		>
-			{(title || description || actions) && (
+			{hasHeader && (
 				<header
 					className={cn(
-						'flex flex-col gap-1 px-4 pt-4 text-[var(--text-primary)] sm:flex-row sm:items-center sm:justify-between',
+						'flex flex-col gap-3 px-4 pt-4 text-[var(--text-primary)] sm:flex-row sm:items-center sm:justify-between',
 						'min-w-0 overflow-hidden',
 						noHeaderBorder ? 'pb-1' : 'border-b pb-3',
 					)}
@@ -154,11 +156,11 @@ export function DashboardPanel({
 				>
 					<div className="flex flex-col gap-0.5 min-w-0 overflow-hidden">
 						{title && (
-							<div className="text-[0.95rem] font-semibold tracking-tight text-[var(--text-primary)] overflow-hidden text-ellipsis">{title}</div>
+							<div id={titleId} className="text-balance text-[0.95rem] font-semibold tracking-tight text-[var(--text-primary)] overflow-hidden text-ellipsis">{title}</div>
 						)}
 						{description && <div className="text-[0.8rem] text-[var(--text-secondary)] overflow-hidden text-ellipsis">{description}</div>}
 					</div>
-					{actions && <div className="flex flex-shrink-0 items-center gap-2 text-[0.8rem]">{actions}</div>}
+					{actions && <div className="flex max-w-full flex-wrap items-center gap-2 text-[0.8rem]">{actions}</div>}
 				</header>
 			)}
 			<div
