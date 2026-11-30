@@ -226,7 +226,7 @@ function TrackingPageInner() {
 						{/* Label */}
 						<motion.div variants={itemVariants} className="inline-flex items-center gap-3 justify-center mb-8">
 							<span className="h-px w-6 bg-[#D4AF37]" />
-							<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#8D7A1F] font-semibold">Live tracking</span>
+							<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17] font-semibold">Live tracking</span>
 							<span className="h-px w-6 bg-[#D4AF37]" />
 						</motion.div>
 
@@ -283,7 +283,7 @@ function TrackingPageInner() {
 									<button
 										type="button"
 										onClick={() => setScannerOpen(true)}
-										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/60 hover:text-[#8D7A1F] hover:bg-black/5 transition-colors"
+										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/60 hover:text-[#6B5C17] hover:bg-black/5 transition-colors"
 										title="Scan Barcode or QR Code"
 										aria-label="Scan barcode or QR code"
 									>
@@ -367,7 +367,7 @@ function TrackingPageInner() {
 							</div>
 							<div className="inline-flex items-center gap-3 justify-center mb-4">
 								<span className="h-px w-6 bg-[#D4AF37]" />
-								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#8D7A1F] font-semibold">How it works</span>
+								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17] font-semibold">How it works</span>
 								<span className="h-px w-6 bg-[#D4AF37]" />
 							</div>
 							<h2 className="text-2xl font-extrabold tracking-tight mb-3">Need your tracking number?</h2>
@@ -376,7 +376,7 @@ function TrackingPageInner() {
 							</p>
 							<p className="text-sm text-black/60">
 								Need help?{' '}
-								<a href="mailto:support@ampratorsys.com" className="text-[#8D7A1F] hover:underline font-semibold">Contact our team</a>
+								<a href="mailto:support@ampratorsys.com" className="text-[#6B5C17] hover:underline font-semibold">Contact our team</a>
 							</p>
 						</div>
 					</motion.div>

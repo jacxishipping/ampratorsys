@@ -158,7 +158,7 @@ function SignInPageContent() {
 							</div>
 							<h1
 								className="text-[1.875rem] sm:text-4xl"
-								style={{ fontWeight: 700, background: 'linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 8 }}
+								style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}
 							>
 								{t('auth.signIn')}
 							</h1>
@@ -191,7 +191,7 @@ function SignInPageContent() {
 									</label>
 									{isAccessCode && (
 										<p
-											style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8D7A1F', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', paddingLeft: 8, paddingRight: 8, paddingTop: 2, paddingBottom: 2, borderRadius: 8 }}
+											style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6B5C17', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', paddingLeft: 8, paddingRight: 8, paddingTop: 2, paddingBottom: 2, borderRadius: 8 }}
 										>
 											Access code detected
 										</p>
@@ -246,7 +246,7 @@ function SignInPageContent() {
 									type="button"
 									onClick={() => setShowPassword(!showPassword)}
 									aria-label={showPassword ? 'Hide password' : 'Show password'}
-									className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-[#8D7A1F] hover:text-[#6B5C17]"
+									className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-[#6B5C17] hover:text-[#6B5C17]"
 								>
 									{showPassword ? (
 										<VisibilityOff size={20} />
@@ -289,7 +289,7 @@ function SignInPageContent() {
 									onClick={() => { window.location.href = 'mailto:support@ampratorsys.com'; }}
 									className="hover:text-[#6B5C17]"
 									style={{ background: 'none', border: 'none',
-										color: '#8D7A1F', fontWeight: 600, minHeight: 36, paddingLeft: 8, paddingRight: 8, paddingTop: 4, paddingBottom: 4, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', transition: 'color 0.2s ease' }}
+										color: '#6B5C17', fontWeight: 600, minHeight: 36, paddingLeft: 8, paddingRight: 8, paddingTop: 4, paddingBottom: 4, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', transition: 'color 0.2s ease' }}
 								>
 									Contact the team
 								</button>

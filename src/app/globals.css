@@ -81,7 +81,8 @@ html {
 	top: -40px;
 	left: 0;
 	background: var(--accent-gold);
-	color: var(--background);
+	/* white/--background on gold is ~2.0:1 (fails AA); use dark ink on gold. */
+	color: var(--text-on-gold, #1C1C1E);
 	padding: 8px 16px;
 	text-decoration: none;
 	border-radius: 0 0 4px 0;
@@ -167,7 +168,7 @@ html {
 	/* Primary Colors */
 	--accent-gold: #D4AF37;
 	--accent-gold-rgb: 212, 175, 55;
-	/* Darker than #8D7A1F so body/link text clears 4.5:1 on #FFFFFF / #F9FAFB */
+	/* Darker than #6B5C17 so body/link text clears 4.5:1 on #FFFFFF / #F9FAFB */
 	--accent-gold-text: #6B5C17;
 	--accent-gold-text-on-tint: #5C4F14;
 	--link-on-panel: var(--text-primary);
@@ -271,7 +272,7 @@ html {
 	/* Primary Accent */
 	--accent-gold: #D4AF37;
 	--accent-gold-rgb: 212, 175, 55;
-	/* Dark-mode gold text: the light #8D7A1F is too dark on dark surfaces. */
+	/* Dark-mode gold text: the light #6B5C17 is too dark on dark surfaces. */
 	--accent-gold-text: #E2C265;
 
 	/* JXUI surface/text mappings (dark). See :root note. */

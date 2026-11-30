@@ -162,7 +162,7 @@ export default function HeroSection() {
               ></motion.span>
             </span>
             <br className="hidden sm:block"/>
-            <motion.span className="block mt-4 sm:mt-6 text-xs sm:text-sm font-extrabold leading-[1.3] text-[#8D7A1F] uppercase tracking-[0.25em] font-mono" variants={wordVariants}>
+            <motion.span className="block mt-4 sm:mt-6 text-xs sm:text-sm font-extrabold leading-[1.3] text-[#6B5C17] uppercase tracking-[0.25em] font-mono" variants={wordVariants}>
               TO AFGHANISTAN
             </motion.span>
           </motion.h1>
@@ -170,7 +170,7 @@ export default function HeroSection() {
           {/* Value Prop text */}
           <motion.p variants={itemVariants} className="mt-6 sm:mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-slate-700 sm:text-xl font-medium">
             Premium vehicle logistics from <span className="text-slate-900 font-semibold">USA and Canada</span> directly to{' '}
-            <span className="text-slate-900 font-semibold">Afghanistan</span>. Flawless handling through <span className="text-[#8D7A1F] font-semibold underline decoration-[#D4AF37]/50 underline-offset-4 decoration-2">Mersin</span> or <span className="text-[#8D7A1F] font-semibold underline decoration-[#D4AF37]/50 underline-offset-4 decoration-2">UAE</span>.
+            <span className="text-slate-900 font-semibold">Afghanistan</span>. Flawless handling through <span className="text-[#6B5C17] font-semibold underline decoration-[#D4AF37]/50 underline-offset-4 decoration-2">Mersin</span> or <span className="text-[#6B5C17] font-semibold underline decoration-[#D4AF37]/50 underline-offset-4 decoration-2">UAE</span>.
           </motion.p>
 
           {/* Call to Actions */}

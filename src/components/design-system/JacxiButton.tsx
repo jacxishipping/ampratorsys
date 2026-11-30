@@ -26,7 +26,7 @@ export type JacxiButtonProps = ComponentProps<typeof SpringButton>;
  *              treatment the Track button already uses. White text on
  *              #D4AF37 would fail contrast, so `text-white` is dropped.
  *   - outline: transparent background, gold border, theme-aware gold-dark
- *              text (`--accent-gold-text`: #8D7A1F light / #E2C265 dark).
+ *              text (`--accent-gold-text`: #6B5C17 light / #E2C265 dark).
  *   - soft:    gold-tinted background/border with gold-dark text.
  *   - glass:   SpringButton's glass primary is neutral slate, not indigo,
  *              so it is left untouched.
