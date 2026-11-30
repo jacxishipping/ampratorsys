@@ -1766,3 +1766,24 @@ a[style*="#D4AF37"] svg {
 :where(.flex, .inline-flex) > :where(span, p, div, a) {
   min-width: 0;
 }
+
+/* =========================================================================
+   PHASE 6 — MOBILE / SAFE-AREA RESPONSIVENESS
+   ========================================================================= */
+
+/* Keep content clear of notches / home indicators when viewportFit=cover. */
+@supports (padding: env(safe-area-inset-top)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .skip-link { top: env(safe-area-inset-top); }
+}
+
+/* Never let wide tables/code force horizontal page scroll on small screens. */
+@media (max-width: 768px) {
+  pre, code { overflow-x: auto; max-width: 100%; }
+  img, video, iframe { max-width: 100%; height: auto; }
+}
