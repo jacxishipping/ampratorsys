@@ -42,7 +42,7 @@ export default function ServicesSupportSection() {
         >
           <div className="inline-flex items-center gap-3 justify-center mb-6">
             <span className="h-px w-6 bg-[#D4AF37]" />
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Additional support</span>
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Additional support</span>
             <span className="h-px w-6 bg-[#D4AF37]" />
           </div>
           <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">

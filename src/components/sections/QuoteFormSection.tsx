@@ -25,7 +25,7 @@ const quoteSchema = z.object({
 type QuoteFormData = z.infer<typeof quoteSchema>;
 
 const fieldClassName = 'peer w-full rounded-none border-0 border-b border-black/20 bg-transparent px-0 py-3 text-base sm:text-lg text-black shadow-none outline-none transition-all duration-300 focus:border-[#D4AF37] focus:ring-0 placeholder:text-transparent';
-const labelClassName = 'pointer-events-none absolute left-0 top-3 text-sm sm:text-base text-black/50 transition-all duration-300 peer-focus:-translate-y-5 peer-focus:text-xs peer-focus:font-bold peer-focus:uppercase peer-focus:tracking-widest peer-focus:text-[#D4AF37] peer-[:not(:placeholder-shown)]:-translate-y-5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-bold peer-[:not(:placeholder-shown)]:uppercase peer-[:not(:placeholder-shown)]:tracking-widest peer-[:not(:placeholder-shown)]:text-black/50';
+const labelClassName = 'pointer-events-none absolute left-0 top-3 text-sm sm:text-base text-black/60 transition-all duration-300 peer-focus:-translate-y-5 peer-focus:text-xs peer-focus:font-bold peer-focus:uppercase peer-focus:tracking-widest peer-focus:text-[var(--accent-gold-text)] peer-[:not(:placeholder-shown)]:-translate-y-5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-bold peer-[:not(:placeholder-shown)]:uppercase peer-[:not(:placeholder-shown)]:tracking-widest peer-[:not(:placeholder-shown)]:text-black/60';
 
 export default function QuoteFormSection() {
   const [submitted, setSubmitted] = useState(false);
@@ -93,7 +93,7 @@ export default function QuoteFormSection() {
           <p className="text-base sm:text-lg text-black/60 max-w-lg mx-auto">
             Our logistics team is analyzing the lane. We will contact you shortly with accurate pricing and routing options.
           </p>
-          <JacxiButton type="button" onClick={() => setSubmitted(false)} className="mt-8 font-bold uppercase tracking-widest text-sm text-[#D4AF37] hover:text-black transition-colors">
+          <JacxiButton type="button" onClick={() => setSubmitted(false)} className="mt-8 font-bold uppercase tracking-widest text-sm text-[var(--accent-gold-text)] hover:text-black transition-colors">
             Request another quote
           </JacxiButton>
         </motion.div>
@@ -113,7 +113,7 @@ export default function QuoteFormSection() {
             <div>
               <div className="inline-flex items-center gap-3 mb-4 sm:mb-6">
                 <span className="h-px w-8 bg-black/25" />
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Initiate shipment</span>
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Initiate shipment</span>
               </div>
               <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 leading-[1.05]">
                 Precision pricing.<br/>
@@ -169,7 +169,7 @@ export default function QuoteFormSection() {
               </div>
 
               <div className="pt-3 pb-1">
-                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Vehicle Data</h3>
+                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Vehicle Data</h3>
               </div>
 
               <div className="grid gap-6 grid-cols-1 sm:grid-cols-3">
@@ -188,7 +188,7 @@ export default function QuoteFormSection() {
               </div>
 
               <div className="pt-3 pb-1">
-                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Routing Requirements</h3>
+                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Routing Requirements</h3>
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2">

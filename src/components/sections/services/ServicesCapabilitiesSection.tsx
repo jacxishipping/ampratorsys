@@ -76,12 +76,12 @@ export default function ServicesCapabilitiesSection() {
         >
           <div className="inline-flex items-center gap-3">
             <div className="h-px w-8 bg-[#D4AF37]" />
-            <span className="text-xs font-mono uppercase tracking-widest text-[#D4AF37]">capabilities</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-[var(--accent-gold-text)]">capabilities</span>
           </div>
           <h2 className="mt-8 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
             End-to-end logistics.
             <br />
-            <span className="text-black/40 italic font-serif font-light tracking-normal">Simplified.</span>
+            <span className="text-black/60 italic font-serif font-light tracking-normal">Simplified.</span>
           </h2>
         </motion.div>
       </div>
@@ -131,7 +131,7 @@ function ServiceCard({
       {/* Text side */}
       <div className={`flex flex-col justify-center ${isOdd ? 'lg:order-2 lg:pl-16' : 'lg:pr-16'}`}>
         {/* Badge */}
-        <div className="mb-6 inline-flex self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+        <div className="mb-6 inline-flex self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent-gold-text)]">
           {service.badge}
         </div>
 

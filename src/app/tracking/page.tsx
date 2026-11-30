@@ -278,12 +278,12 @@ function TrackingPageInner() {
 										autoComplete="off"
 										aria-required="true"
 										aria-describedby={errorMessage ? 'tracking-error' : undefined}
-										className="w-full pl-12 pr-14 py-4 text-base rounded-xl bg-[#F9FAFB] border border-black/[0.06] text-gray-900 placeholder:text-black/45 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37]/60 transition-all touch-manipulation"
+										className="w-full pl-12 pr-14 py-4 text-base rounded-xl bg-[#F9FAFB] border border-black/[0.06] text-gray-900 placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37]/60 transition-all touch-manipulation"
 									/>
 									<button
 										type="button"
 										onClick={() => setScannerOpen(true)}
-										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/50 hover:text-[#8D7A1F] hover:bg-black/5 transition-colors"
+										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/60 hover:text-[#8D7A1F] hover:bg-black/5 transition-colors"
 										title="Scan Barcode or QR Code"
 										aria-label="Scan barcode or QR code"
 									>
@@ -399,19 +399,19 @@ function TrackingPageInner() {
 							<div className="relative z-10">
 								<div className="inline-flex items-center gap-3 mb-8">
 									<span className="h-px w-6 bg-[#D4AF37]" />
-									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Container details</span>
+									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Container details</span>
 								</div>
 
 								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Container</p>
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Container</p>
 										<p className="text-lg font-extrabold tracking-tight break-all">{trackingDetails.containerNumber}</p>
 										{trackingDetails.company?.name && (
-											<p className="text-xs text-black/40 mt-1">Carrier: {trackingDetails.company.name}</p>
+											<p className="text-xs text-black/60 mt-1">Carrier: {trackingDetails.company.name}</p>
 										)}
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Status</p>
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Status</p>
 										<span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-1.5 text-sm font-bold text-[#D4AF37]">
 											<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
 											{trackingDetails.customerTracking?.currentStageLabel || trackingDetails.shipmentStatus || 'In Transit'}
@@ -421,11 +421,11 @@ function TrackingPageInner() {
 										)}
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Current location</p>
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Current location</p>
 										<p className="text-sm font-bold text-gray-900">{trackingDetails.currentLocation || '—'}</p>
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Est. arrival</p>
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Est. arrival</p>
 										<p className="text-sm font-bold text-gray-900">{formatDisplayDate(trackingDetails.estimatedArrival) || '—'}</p>
 									</div>
 								</div>
@@ -437,7 +437,7 @@ function TrackingPageInner() {
 										{ label: 'Container type', value: trackingDetails.containerType },
 									].map(({ label, value }) => (
 										<div key={label}>
-											<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-1">{label}</p>
+											<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-1">{label}</p>
 											<p className="text-sm font-bold text-gray-900">{value || '—'}</p>
 										</div>
 									))}
@@ -485,17 +485,17 @@ function TrackingPageInner() {
 						>
 							<div className="inline-flex items-center gap-3 mb-8">
 								<span className="h-px w-6 bg-[#D4AF37]" />
-								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Milestone updates</span>
+								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Milestone updates</span>
 							</div>
 
 							<h2 className="text-3xl font-extrabold tracking-tight mb-6">
 								Live Status &{' '}
-								<span className="text-black/40 italic font-serif font-light">Journey</span>
+								<span className="text-black/60 italic font-serif font-light">Journey</span>
 							</h2>
 
 							<div className="space-y-4">
 								{customerMilestones.length === 0 && (
-									<div className="rounded-[1.5rem] border border-black/[0.05] bg-white px-8 py-6 text-sm text-black/50 font-medium">
+									<div className="rounded-[1.5rem] border border-black/[0.05] bg-white px-8 py-6 text-sm text-black/60 font-medium">
 										No shipment milestones available yet.
 									</div>
 								)}
@@ -540,12 +540,12 @@ function TrackingPageInner() {
 														{isCurrent && (
 															<span className="inline-flex items-center gap-1.5 mt-0.5">
 																<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
-																<span className="text-xs font-mono uppercase tracking-widest text-[#D4AF37]">Active</span>
+																<span className="text-xs font-mono uppercase tracking-widest text-[var(--accent-gold-text)]">Active</span>
 															</span>
 														)}
 													</div>
 													<div className="flex-shrink-0 text-right">
-														<p className="text-xs text-black/40 font-mono">
+														<p className="text-xs text-black/60 font-mono">
 															{formatDisplayDate(milestone.timestamp) || (milestone.state === 'pending' ? 'Pending' : 'Updated')}
 														</p>
 													</div>
@@ -577,7 +577,7 @@ function TrackingPageInner() {
 								<div>
 									<div className="inline-flex items-center gap-3 mb-3">
 										<span className="h-px w-6 bg-[#D4AF37]" />
-										<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Questions?</span>
+										<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Questions?</span>
 									</div>
 									<h3 className="text-xl font-extrabold tracking-tight">Need help with your shipment?</h3>
 									<p className="text-white/60 text-sm font-medium mt-1">Our team is available to assist you at every step.</p>

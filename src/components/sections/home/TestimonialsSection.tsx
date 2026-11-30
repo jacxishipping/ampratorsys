@@ -56,12 +56,12 @@ export default function TestimonialsSection() {
         >
           <div className="inline-flex items-center gap-3 justify-center mb-4 sm:mb-6">
             <span className="h-px w-6 bg-black/25" />
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Verified clients</span>
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Verified clients</span>
             <span className="h-px w-6 bg-black/25" />
           </div>
           <h2 className="text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl max-w-3xl mx-auto">
             Reputation built on <br/>
-            <span className="italic font-serif font-light text-black/40">flawless delivery.</span>
+            <span className="italic font-serif font-light text-black/60">flawless delivery.</span>
           </h2>
         </motion.div>
       </div>

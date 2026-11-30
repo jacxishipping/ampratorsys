@@ -56,7 +56,7 @@ export default function ServicesPreviewSection() {
           </div>
           <h2 className="mt-4 sm:mt-8 text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
             End-to-end logistics.<br />
-            <span className="text-black/40 italic font-serif font-light tracking-normal">Simplified.</span>
+            <span className="text-black/60 italic font-serif font-light tracking-normal">Simplified.</span>
           </h2>
         </motion.div>
       </div>

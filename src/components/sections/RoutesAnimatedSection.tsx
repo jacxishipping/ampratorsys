@@ -56,7 +56,7 @@ export default function RoutesAnimatedSection() {
             
             <h2 className="mt-6 text-3xl font-bold leading-[1.1] tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
               Precision paths to <br/>
-              <span className="text-black/50 italic font-serif font-light">Afghanistan.</span>
+              <span className="text-black/60 italic font-serif font-light">Afghanistan.</span>
             </h2>
             <p className="mt-4 sm:mt-6 text-base sm:text-lg leading-relaxed text-black/60">
               Your vehicle moves from <span className="text-gray-900 font-semibold">North America</span> to <span className="text-gray-900 font-semibold">Afghanistan</span> through carefully optimized corridors: the <span className="text-gray-900 font-semibold">Mersin Route</span> or the <span className="text-gray-900 font-semibold">UAE Route</span>. Clear visibility at every nautical mile.
@@ -80,7 +80,7 @@ export default function RoutesAnimatedSection() {
                     <div className="h-2 w-2 rounded-full bg-slate-900" />
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-widest text-black/50 font-mono">{item.label}</p>
+                    <p className="text-xs uppercase tracking-widest text-black/60 font-mono">{item.label}</p>
                     <p className="text-base font-medium text-gray-900">{item.value}</p>
                   </div>
                 </motion.div>

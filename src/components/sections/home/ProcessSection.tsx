@@ -66,12 +66,12 @@ export default function ProcessSection() {
           <div className="mb-10 text-center sm:text-left">
             <div className="inline-flex items-center gap-2">
               <span className="h-px w-6 bg-black/25" />
-              <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Execution</span>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Execution</span>
               <span className="h-px w-6 bg-black/25 sm:hidden" />
             </div>
             <h2 className="mt-4 text-3xl font-bold text-gray-900 tracking-tight leading-[1.1]">
               Five milestones. <br/>
-              <span className="text-black/50 italic font-serif font-light">Zero friction.</span>
+              <span className="text-black/60 italic font-serif font-light">Zero friction.</span>
             </h2>
           </div>
 
@@ -89,7 +89,7 @@ export default function ProcessSection() {
                         <Icon className="h-5 w-5" />
                       </div>
                       <div>
-                        <span className="inline-block font-mono text-[10px] uppercase tracking-widest text-black/50 font-bold">
+                        <span className="inline-block font-mono text-[10px] uppercase tracking-widest text-black/60 font-bold">
                           {step.location}
                         </span>
                         <h3 className="text-lg font-bold text-gray-900 leading-tight">
@@ -105,7 +105,7 @@ export default function ProcessSection() {
                   </p>
 
                   <div className="mt-4 pt-3 border-t border-black/5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
-                    <span className="shrink-0 text-black/40 font-mono uppercase tracking-wider">Checkpoint:</span>
+                    <span className="shrink-0 text-black/60 font-mono uppercase tracking-wider">Checkpoint:</span>
                     <span className="min-w-0 break-words text-right font-semibold text-slate-800">{step.checkpoint}</span>
                   </div>
                 </div>
@@ -126,19 +126,19 @@ export default function ProcessSection() {
             <div className="mb-10 lg:mb-16">
               <div className="inline-flex items-center gap-3">
                 <span className="h-px w-6 bg-black/25" />
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Execution</span>
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Execution</span>
               </div>
               <h2 className="mt-6 text-4xl font-bold text-gray-900 sm:text-5xl lg:text-6xl max-w-4xl tracking-tight leading-[1.05]">
                 Five milestones. <br/>
-                <span className="text-black/50 italic font-serif font-light">Zero friction.</span>
+                <span className="text-black/60 italic font-serif font-light">Zero friction.</span>
               </h2>
               {/* Scroll affordance: the track moves as the page scrolls */}
               <div className="mt-8 flex items-center gap-4">
-                <span className="text-xs font-mono uppercase tracking-widest text-black/50">Scroll to follow the route</span>
+                <span className="text-xs font-mono uppercase tracking-widest text-black/60">Scroll to follow the route</span>
                 <div className="h-0.5 w-40 overflow-hidden rounded-full bg-black/10">
                   <motion.div style={{ scaleX: scrollYProgress }} className="h-full w-full origin-left bg-[#D4AF37]" />
                 </div>
-                <span className="text-xs font-bold text-black/40">01 — 05</span>
+                <span className="text-xs font-bold text-black/60">01 — 05</span>
               </div>
             </div>
 

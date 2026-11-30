@@ -44,7 +44,7 @@ export default function MobileAppPromoSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-black/50 font-mono">Customer portal</p>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-black/60 font-mono">Customer portal</p>
             <h2 className="mt-6 text-4xl font-bold leading-[1.1] tracking-tighter text-black sm:text-5xl lg:text-6xl">
               Shipment visibility <br/> from the browser in your pocket.
             </h2>
@@ -105,7 +105,7 @@ export default function MobileAppPromoSection() {
             </div>
             <div>
               <p className="text-sm font-bold">Cleared customs</p>
-              <p className="text-xs font-semibold text-black/40">Transit milestone</p>
+              <p className="text-xs font-semibold text-black/60">Transit milestone</p>
             </div>
           </motion.div>
 
@@ -122,7 +122,7 @@ export default function MobileAppPromoSection() {
               <div className="px-6 pb-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-black/50 uppercase tracking-wider">Welcome back</p>
+                    <p className="text-xs font-bold text-black/60 uppercase tracking-wider">Welcome back</p>
                     <p className="text-2xl font-bold tracking-tight">Ahmad Logistics</p>
                   </div>
                   <div className="h-10 w-10 rounded-full bg-black/5 flex items-center justify-center">
@@ -138,7 +138,7 @@ export default function MobileAppPromoSection() {
                   <p className="mt-2 text-4xl font-bold">12</p>
                 </div>
                 <div className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-black/50">Balance</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-black/60">Balance</p>
                   <p className="mt-2 text-2xl font-bold tracking-tight">$4.2K</p>
                 </div>
               </div>

@@ -75,7 +75,7 @@ export default function ContactSection({ isAuthenticated = false }: ContactSecti
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
            <div className="inline-flex items-center gap-3 justify-center mb-4 sm:mb-6">
               <span className="h-px w-6 bg-black/25" />
-              <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Contact</span>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Contact</span>
               <span className="h-px w-6 bg-black/25" />
            </div>
           <h2 className="landing-reveal is-visible text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-gray-900 mb-4 sm:mb-6">
@@ -150,7 +150,7 @@ export default function ContactSection({ isAuthenticated = false }: ContactSecti
           <div className="landing-reveal is-visible rounded-2xl border border-black/5 bg-white p-5 sm:p-8 shadow-lg relative overflow-hidden">
             <div className="relative mb-6">
               <div>
-                <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-black/50 mb-1">Send a message</h3>
+                <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-black/60 mb-1">Send a message</h3>
                 <p className="text-xs sm:text-sm text-black/60">We usually respond within one business day.</p>
               </div>
             </div>

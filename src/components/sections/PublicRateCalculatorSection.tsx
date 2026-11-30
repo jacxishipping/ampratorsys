@@ -84,7 +84,7 @@ export default function PublicRateCalculatorSection() {
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
           <div className="inline-flex items-center gap-3 justify-center mb-4 sm:mb-6">
             <span className="h-px w-6 bg-black/25" />
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/50">Estimator</span>
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-black/60">Estimator</span>
             <span className="h-px w-6 bg-black/25" />
           </div>
           <h2 className="text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-gray-900 mb-4 sm:mb-6">
@@ -101,7 +101,7 @@ export default function PublicRateCalculatorSection() {
             
             {/* Origin Selection */}
             <div>
-              <p className="text-xs font-mono uppercase tracking-[0.2em] text-black/50 mb-3">01. Origin Zone</p>
+              <p className="text-xs font-mono uppercase tracking-[0.2em] text-black/60 mb-3">01. Origin Zone</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {origins.map((o) => (
                   <SpringButton
@@ -114,7 +114,7 @@ export default function PublicRateCalculatorSection() {
                         : 'border-black/5 bg-white/60 hover:bg-white'
                     }`}
                   >
-                    <MapPin className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 mr-3 ${origin.id === o.id ? 'text-slate-900' : 'text-black/40'}`} />
+                    <MapPin className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 mr-3 ${origin.id === o.id ? 'text-slate-900' : 'text-black/60'}`} />
                     <span className={`text-sm sm:text-base font-semibold ${origin.id === o.id ? 'text-gray-900' : 'text-black/70'}`}>{o.name}</span>
                   </SpringButton>
                 ))}
@@ -123,7 +123,7 @@ export default function PublicRateCalculatorSection() {
 
             {/* Destination Selection */}
             <div>
-              <p className="text-xs font-mono uppercase tracking-[0.2em] text-black/50 mb-3">02. Destination Route</p>
+              <p className="text-xs font-mono uppercase tracking-[0.2em] text-black/60 mb-3">02. Destination Route</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {destinations.map((d) => (
                   <SpringButton
@@ -137,7 +137,7 @@ export default function PublicRateCalculatorSection() {
                     }`}
                   >
                     <span className={`text-sm sm:text-base font-semibold ${dest.id === d.id ? 'text-gray-900' : 'text-black/70'}`}>{d.name}</span>
-                    <span className={`text-[10px] sm:text-[11px] font-mono shrink-0 ml-2 px-2 py-1 rounded-full ${dest.id === d.id ? 'bg-black/5 text-slate-900 font-bold' : 'bg-black/5 text-black/50'}`}>
+                    <span className={`text-[10px] sm:text-[11px] font-mono shrink-0 ml-2 px-2 py-1 rounded-full ${dest.id === d.id ? 'bg-black/5 text-slate-900 font-bold' : 'bg-black/5 text-black/60'}`}>
                       {d.time}
                     </span>
                   </SpringButton>
@@ -147,7 +147,7 @@ export default function PublicRateCalculatorSection() {
 
             {/* Vehicle Type Selection */}
             <div>
-               <p className="text-xs font-mono uppercase tracking-[0.2em] text-black/50 mb-3">03. Vehicle Class</p>
+               <p className="text-xs font-mono uppercase tracking-[0.2em] text-black/60 mb-3">03. Vehicle Class</p>
                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {vehicleTypes.map((v) => (
                     <button
@@ -172,7 +172,7 @@ export default function PublicRateCalculatorSection() {
           <motion.div 
             className="lg:sticky lg:top-32 rounded-2xl border border-black/5 bg-white p-6 sm:p-8 shadow-lg relative overflow-hidden"
           >
-            <p className="text-xs font-bold uppercase tracking-widest text-black/50 mb-4">Estimated Subtotal</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-black/60 mb-4">Estimated Subtotal</p>
             
             <div className="flex items-baseline text-slate-900 mb-6" role="status">
               {rateStatus === 'loading' ? (

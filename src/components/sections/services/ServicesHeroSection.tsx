@@ -95,7 +95,7 @@ export default function ServicesHeroSection() {
           {/* Section label */}
           <motion.div variants={itemVariants} className="inline-flex items-center gap-3 self-start">
             <span className="h-px w-6 bg-[#D4AF37]" />
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Our services</span>
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Our services</span>
           </motion.div>
 
           {/* Headline */}
@@ -108,7 +108,7 @@ export default function ServicesHeroSection() {
             <br className="hidden sm:block" />
             <span className="relative inline-block mt-2">
               <motion.span
-                className="relative z-10 italic font-serif font-light text-black/40 flex gap-3 lg:gap-4"
+                className="relative z-10 italic font-serif font-light text-black/60 flex gap-3 lg:gap-4"
                 variants={wordVariants}
               >
                 One trusted team.
@@ -124,11 +124,11 @@ export default function ServicesHeroSection() {
             Every capability needed to move your vehicle from{' '}
             <span className="text-gray-900 font-semibold">USA and Canada</span> to{' '}
             <span className="text-gray-900 font-semibold">Afghanistan</span> — through{' '}
-            <span className="text-[#D4AF37] underline decoration-[#D4AF37]/20 underline-offset-4 decoration-2">
+            <span className="text-[var(--accent-gold-text)] underline decoration-[#D4AF37]/20 underline-offset-4 decoration-2">
               Mersin
             </span>{' '}
             or{' '}
-            <span className="text-[#D4AF37] underline decoration-[#D4AF37]/20 underline-offset-4 decoration-2">UAE</span>{' '}
+            <span className="text-[var(--accent-gold-text)] underline decoration-[#D4AF37]/20 underline-offset-4 decoration-2">UAE</span>{' '}
             — handled under one roof.
           </motion.p>
 
@@ -203,7 +203,7 @@ export default function ServicesHeroSection() {
                   <Ship className="h-6 w-6" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-black/50 uppercase tracking-[0.2em] mb-1.5 font-mono">
+                  <p className="text-[10px] font-bold text-black/60 uppercase tracking-[0.2em] mb-1.5 font-mono">
                     Status
                   </p>
                   <div className="flex items-center gap-2.5 text-[0.95rem] tracking-tight text-gray-900 font-bold">
