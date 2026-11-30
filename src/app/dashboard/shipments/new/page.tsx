@@ -581,6 +581,34 @@ export default function NewShipmentPage() {
 		}
 	};
 
+	// RHF silently rejects submit when validation fails; surface it instead
+	// of doing nothing, jump to the step that owns the first invalid field,
+	// and focus it (WCAG + 'not adding' silent-failure guard).
+	const onInvalid = (fieldErrors: Record<string, unknown>) => {
+		const keys = Object.keys(fieldErrors || {});
+		const first = keys[0];
+		toast.error('Please fix the highlighted fields', {
+			description: keys.length ? `${keys.length} field${keys.length === 1 ? '' : 's'} need attention` : 'Check your inputs and try again',
+		});
+		if (first) {
+			// step ownership (mirrors handleNext)
+			const stepFor: Record<string, number> = {
+				vehicleType: 0, vehicleVIN: 0, vehicleMake: 0, vehicleModel: 0, vehicleYear: 0,
+				serviceType: 0,
+				status: 2, containerId: 2,
+				userId: 3,
+			};
+			const targetStep = stepFor[first];
+			if (typeof targetStep === 'number') setActiveStep(targetStep);
+			// focus the field once it's rendered on its step
+			setTimeout(() => {
+				const el = document.querySelector(`[name="${first}"]`) as HTMLElement | null;
+				el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+				el?.focus?.();
+			}, 120);
+		}
+	};
+
 	const handleNext = async () => {
 		let fieldsToValidate: (keyof ShipmentFormData)[] = [];
 
@@ -650,7 +678,7 @@ export default function NewShipmentPage() {
 				</DashboardPanel>
 
 				{/* Form Content */}
-				<form onSubmit={handleSubmit(onSubmit)}>
+				<form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
 					{/* Step 0: Vehicle Information */}
 					{activeStep === 0 && (
 						<DashboardPanel title="Vehicle Information" description="Enter basic vehicle details">
