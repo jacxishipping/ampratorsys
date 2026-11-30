@@ -453,3 +453,27 @@ Design implementation pattern
 10. If a token file conflicts with globals.css or theme.ts, verify the runtime value before documenting or reusing it.
 
 End of file.
+==================================================
+PHASE 1-6 REFINEMENT (UI/UX fix pass)
+==================================================
+See PRODUCT.md, DESIGN.md, docs/UI_UX_REDESIGN_PLAN.md.
+
+Accessibility / contrast
+- Gold text on light uses --accent-gold-text (#6B5C17, >=4.5:1). NOT raw #D4AF37.
+- Text ON solid gold uses --text-on-gold (#1C1C1E; dark ink ~8:1). White-on-gold ~2.1 FAILS.
+  (Shared Button/JacxiButton primary + globals gold-button rules updated accordingly.)
+- Muted text floor: text-black/60 / --text-secondary. text-black/40 (~2.85) removed.
+- Visible :focus-visible gold ring; outline-none always paired with a focus replacement.
+- Skip link (.skip-link -> #main-content); <main id="main-content" tabindex="-1">.
+- Min 24x24px targets; 44x44px primary on mobile; 16px inputs; no horizontal scroll.
+- prefers-reduced-motion respected; animate transform/opacity; no transition:all.
+
+Design tokens added
+- --text-on-gold, --gold-text, --ease-out/--ease-in-out, --dur-fast/base/slow, --scroll-margin
+- accent-color / caret-color / scrollbar-color; tabular-nums; text-wrap; scroll-margin-top
+- Mobile safe-area insets (env(safe-area-inset-*)); responsive table/code/img safeguards.
+
+Shared components hardened
+- Modal: focus trap + focus restore + aria-modal + aria-labelledby + Esc + scroll lock.
+- FormField: generated id; label<->control; helper-text linked; aria-required; aria-invalid.
+- Table: scope="col". StatusBadge: gold-text contrast. Button/JacxiButton: accessible gold.
