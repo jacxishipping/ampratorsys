@@ -1787,3 +1787,59 @@ a[style*="#D4AF37"] svg {
   pre, code { overflow-x: auto; max-width: 100%; }
   img, video, iframe { max-width: 100%; height: auto; }
 }
+
+/* =========================================================================
+   PHASE 1 HARDENING — resilience for extreme input, errors, languages, a11y
+   ========================================================================= */
+
+/* Theme native form controls + scrollbars; prevent layout shift from
+   scrollbar appearance; keep overscroll inside scroll containers. */
+:root {
+  color-scheme: light;
+  scrollbar-gutter: stable;
+}
+[data-theme="dark"],
+.dark { color-scheme: dark; }
+
+/* --- Text overflow & wrapping (extreme / translated / long content) ------ */
+:where(h1, h2, h3, h4, h5, h6, p, li, a, button, label, td, th, dt, dd, summary, figcaption) {
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-width: 0;
+}
+/* Prevent flex/grid children from overflowing below content size. */
+:where(.flex, .inline-flex, .grid, .inline-grid) > * { min-width: 0; min-height: 0; }
+:where(.grid, .inline-grid) > * { min-width: 0; }
+/* Media never exceeds its container. */
+img, svg, video, canvas, iframe, embed, object { max-width: 100%; }
+img, video { height: auto; }
+/* Long unbroken strings (URLs, VINs, tokens) break instead of scrolling page. */
+:where(code, pre, kbd, samp, .break-anywhere) { overflow-wrap: anywhere; word-break: break-word; }
+
+/* --- Reduced transparency: drop heavy blur for users who need it --------- */
+@media (prefers-reduced-transparency: reduce) {
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+
+/* --- Windows High Contrast / forced colors: keep structure + focus -------- */
+@media (forced-colors: active) {
+  * { border-color: CanvasText; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  :where(button, a, input, select, textarea, [role="button"]) { border: 1px solid ButtonText; }
+}
+
+/* --- Increased contrast preference: stronger borders + secondary text ---- */
+@media (prefers-contrast: more) {
+  :root { --border: #9CA3AF; --text-secondary: #3F4349; }
+  [data-theme="dark"], .dark { --border: #52525B; --text-secondary: #D4D4D8; }
+  :focus-visible { outline-width: 3px; }
+}
+
+/* --- Robust keyboard focus (never silently removed) --------------------- */
+:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+
+/* --- Mobile readability floor + touch ----------------------------------- */
+@media (max-width: 768px) {
+  /* iOS Safari force-zooms focused inputs under 16px; keep 16px floor. */
+  input, textarea, select { font-size: max(16px, 1rem) !important; }
+}
