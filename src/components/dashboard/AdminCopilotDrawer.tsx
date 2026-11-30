@@ -385,30 +385,6 @@ export function AdminCopilotDrawer() {
 
   return (
     <>
-      {/* Floating Trigger Button (Bottom-Right) */}
-      {!isOpen && (
-        <div className="fixed bottom-6 right-6 z-40 hidden sm:block">
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            aria-label="Open Admin AI Copilot"
-            className="group relative flex items-center gap-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-4 py-2.5 text-white shadow-lg shadow-amber-500/25 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/35 active:scale-95"
-          >
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
-              <Sparkles className="h-4 w-4 animate-pulse text-white" />
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-extrabold tracking-wide uppercase text-white">Admin Copilot</p>
-              <p className="text-[10px] font-semibold text-white/90">Press Ctrl+J</p>
-            </div>
-            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-emerald-500 border border-white"></span>
-            </span>
-          </button>
-        </div>
-      )}
-
       {/* Drawer Overlay Backdrop */}
       {isOpen && (
         <div
