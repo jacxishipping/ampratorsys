@@ -43,7 +43,8 @@ export type JacxiButtonProps = ComponentProps<typeof SpringButton>;
 const GOLD_SOLID: CSSProperties = {
   backgroundColor: 'var(--accent-gold)',
   borderColor: 'var(--accent-gold)',
-  color: '#FFFFFF', // White text on gold in light & dark themes
+  // Dark ink on gold: white-on-#D4AF37 is ~2.1:1 (fails WCAG AA); dark-on-gold ~8:1.
+  color: 'var(--text-on-gold, #1C1C1E)',
 };
 
 const GOLD_OUTLINE: CSSProperties = {

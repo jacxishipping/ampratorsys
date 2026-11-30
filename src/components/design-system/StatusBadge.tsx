@@ -116,7 +116,7 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   },
   CUSTOMS: {
     bg: 'rgba(var(--accent-gold-rgb), 0.12)',
-    text: 'var(--accent-gold)',
+    text: 'var(--accent-gold-text)',
     border: 'rgba(var(--accent-gold-rgb), 0.3)',
   },
   RELEASED: {
@@ -163,7 +163,7 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   },
   CUSTOMS_CLEARANCE: {
     bg: 'rgba(var(--accent-gold-rgb), 0.12)',
-    text: 'var(--accent-gold)',
+    text: 'var(--accent-gold-text)',
     border: 'rgba(var(--accent-gold-rgb), 0.3)',
   },
   CLOSED: {
@@ -223,7 +223,7 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   // User Roles
   ADMIN: {
     bg: 'rgba(var(--accent-gold-rgb), 0.15)',
-    text: 'var(--accent-gold)',
+    text: 'var(--accent-gold-text)',
     border: 'rgba(var(--accent-gold-rgb), 0.3)',
   },
   MANAGER: {

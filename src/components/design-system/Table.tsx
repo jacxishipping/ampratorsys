@@ -69,6 +69,7 @@ export function Table<T extends Record<string, any>>({
             {columns.map((column, index) => (
               <th
                 key={index}
+                scope="col"
                 style={{
                   padding: `${verticalPadding} 16px`,
                   textAlign: column.align || 'left',

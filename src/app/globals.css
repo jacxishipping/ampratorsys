@@ -1611,7 +1611,7 @@ html {
 
 .driver-popover-next-btn {
 	background: var(--accent-gold) !important;
-	color: white !important;
+	color: var(--text-on-gold, #1C1C1E) !important;
 	border: none !important;
 }
 
@@ -1629,8 +1629,9 @@ html {
 }
 
 /* =========================================================================
-   GOLDEN BUTTONS - WHITE TEXT REQUIREMENT
-   All buttons with gold background must have white text color in light theme.
+   GOLDEN BUTTONS - ACCESSIBLE ON-GOLD TEXT
+   White-on-gold (#D4AF37) is ~2.1:1 (fails WCAG AA). Use dark ink on gold
+   (--text-on-gold ~8:1) for gold-background buttons in light & dark themes.
    ========================================================================= */
 button.ds-button.primary,
 .ds-button[class*="!bg-[var(--accent-gold)]"],
@@ -1646,7 +1647,7 @@ a[style*="var(--accent-gold)"],
 a[style*="#D4AF37"],
 .btn-gold,
 .btn-primary {
-	color: #FFFFFF !important;
+	color: var(--text-on-gold, #1C1C1E) !important;
 }
 
 button.ds-button.primary *,
@@ -1672,7 +1673,7 @@ button[style*="var(--accent-gold)"] svg,
 button[style*="#D4AF37"] svg,
 a[style*="var(--accent-gold)"] svg,
 a[style*="#D4AF37"] svg {
-	color: #FFFFFF !important;
+	color: var(--text-on-gold, #1C1C1E) !important;
 }
 
 

@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useId,
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
@@ -70,7 +71,11 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
   ) {
     const { density } = useTheme();
     const isCompact = density === 'compact';
-    const helperTextId = id ? `${id}-helper-text` : undefined;
+    // Stable generated id so a rendered <label> is always associated and
+    // helper text is always linked, even when callers omit `id`.
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
+    const helperTextId = `${fieldId}-helper-text`;
     const fieldSize = size || (isCompact ? 'small' : 'medium');
 
     const controlClass = [
@@ -88,12 +93,14 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       .join(' ');
 
     const shared = {
-      id,
+      id: fieldId,
       required,
+      'aria-required': required || undefined,
       disabled,
       'aria-describedby': [
         helperText ? helperTextId : undefined,
-        inputPropsRest['aria-describedby'],
+        (inputPropsRest as { 'aria-describedby'?: string })['aria-describedby'],
+        (inputProps as { 'aria-describedby'?: string } | undefined)?.['aria-describedby'],
       ]
         .filter(Boolean)
         .join(' ') || undefined,
@@ -104,7 +111,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       <div className="ds-form-field">
         {label ? (
           <label
-            htmlFor={id}
+            htmlFor={fieldId}
             className="mb-1 block font-medium text-[var(--text-primary)]"
             style={{ fontSize: isCompact ? '0.775rem' : '0.875rem', marginBottom: isCompact ? '0.175rem' : '0.5rem' }}
           >

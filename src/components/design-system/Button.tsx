@@ -51,7 +51,7 @@ export interface ButtonProps
 
 const toneClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary:
-    '!bg-[var(--accent-gold)] !text-white !border-transparent hover:!opacity-90 disabled:!bg-[rgba(var(--accent-gold-rgb),0.5)] disabled:!text-white/70',
+    '!bg-[var(--accent-gold)] !text-[var(--text-on-gold,#1C1C1E)] !border-transparent hover:!opacity-90 disabled:!bg-[rgba(var(--accent-gold-rgb),0.5)] disabled:!text-[var(--text-on-gold,#1C1C1E)]',
   secondary:
     '!bg-[var(--panel)] !text-[var(--text-primary)] !border !border-[var(--border)] hover:!bg-[var(--background)] hover:!border-[var(--accent-gold)] disabled:!opacity-50',
   outline:

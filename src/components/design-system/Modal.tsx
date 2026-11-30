@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { JXBox } from "@jacxishippingorg/jx-ui-react";
 import { JacxiButton } from './JacxiButton';
 import { X } from "lucide-react";
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useId, useRef } from "react";
 import Tooltip from "./Tooltip";
 import { sxToStyle, type SxStyle } from "./sx";
 
@@ -64,25 +64,49 @@ export default function Modal({
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Close on Escape + lock body scroll while open; focus the panel once on open if not already focused inside.
+  // Close on Escape + lock body scroll while open; focus the panel once on
+  // open if not already focused inside; TRAP focus inside the dialog and
+  // RESTORE focus to the trigger on close (WCAG 2.2 keyboard + focus order).
   useEffect(() => {
     if (!open) return;
+    const panel = panelRef.current;
+    restoreFocusRef.current = (document.activeElement as HTMLElement) ?? null;
+
+    const FOCUSABLE =
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () =>
+      panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null || el === panel) : [];
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current?.();
+      if (e.key === "Escape") { onCloseRef.current?.(); return; }
+      if (e.key === "Tab" && panel) {
+        const focusable = getFocusable();
+        if (focusable.length === 0) { e.preventDefault(); panel.focus(); return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (e.shiftKey) {
+          if (active === first || active === panel || !panel.contains(active)) { e.preventDefault(); last.focus(); }
+        } else if (active === last) { e.preventDefault(); first.focus(); }
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    if (panelRef.current && !panelRef.current.contains(document.activeElement)) {
-      panelRef.current.focus();
+    if (panel && !panel.contains(document.activeElement)) {
+      // prefer first focusable, fall back to panel
+      (getFocusable()[0] ?? panel).focus();
     }
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
+      restoreFocusRef.current?.focus?.();
     };
   }, [open]);
 
@@ -110,7 +134,7 @@ export default function Modal({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label={typeof title === "string" ? title : undefined}
+            aria-labelledby={title ? titleId : undefined}
             tabIndex={-1}
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -130,7 +154,7 @@ export default function Modal({
               <div className="ds-modal-title flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--panel)] px-4 py-3.5 sm:px-6 sm:py-5">
                 <JXBox padding="none" border={false} className="min-w-0 flex-1 !rounded-none !bg-transparent" style={{ fontFamily: "inherit" }}>
                   {typeof title === "string" ? (
-                    <h3 className="text-[1rem] font-semibold text-[var(--text-primary)] sm:text-[1.125rem]">
+                    <h3 id={titleId} className="text-[1rem] font-semibold text-[var(--text-primary)] sm:text-[1.125rem]">
                       {title}
                     </h3>
                   ) : (
