@@ -207,7 +207,7 @@ export function OceanRouteMap({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">
                   Estimated Arrival
                 </span>
-                <span className="text-sm font-bold text-[var(--accent-gold)]">
+                <span className="text-sm font-bold text-[var(--accent-gold-text)]">
                   {etaDays} Days Remaining
                 </span>
               </div>

@@ -561,7 +561,7 @@ export function BackupDatabaseTab() {
                     <button
                       type="button"
                       onClick={handleSelectAllBackupCats}
-                      className="text-xs text-[var(--accent-gold)] hover:underline"
+                      className="text-xs text-[var(--accent-gold-text)] hover:underline"
                     >
                       Select All
                     </button>

@@ -488,7 +488,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="font-bold text-[var(--accent-gold)]">
+                <span className="font-bold text-[var(--accent-gold-text)]">
                   {recipientIndex + 1} / {recipients.length}
                 </span>
                 <button

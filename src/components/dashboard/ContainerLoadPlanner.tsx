@@ -218,7 +218,7 @@ export function ContainerLoadPlanner({
               <h2 className="text-base font-bold text-[var(--text-primary)]">
                 2D Visual Container Load Planner
               </h2>
-              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold)]">
+              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold-text)]">
                 {containerNumber}
               </span>
             </div>
@@ -277,7 +277,7 @@ export function ContainerLoadPlanner({
             <span className="text-xs font-mono font-bold text-neutral-400">
               FRONT (NOSE WALL) ◄────────────────────────────────────────► REAR (DOOR END)
             </span>
-            <span className="text-xs font-bold text-[var(--accent-gold)]">
+            <span className="text-xs font-bold text-[var(--accent-gold-text)]">
               {Object.values(slots).filter(Boolean).length} / 4 BAYS LOADED
             </span>
           </div>

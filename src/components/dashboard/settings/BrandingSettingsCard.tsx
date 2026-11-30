@@ -199,7 +199,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
 
               <div className="pt-2 border-t border-white/5 text-[11px] text-slate-400 flex items-center justify-between">
                 <span>Top bar & collapsed drawer</span>
-                <span className="text-[var(--accent-gold)] font-medium">Active Display</span>
+                <span className="text-[var(--accent-gold-text)] font-medium">Active Display</span>
               </div>
             </div>
 
