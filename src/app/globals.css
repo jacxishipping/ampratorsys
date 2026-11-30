@@ -1675,3 +1675,93 @@ a[style*="#D4AF37"] svg {
 	color: #FFFFFF !important;
 }
 
+
+/* =========================================================================
+   PHASE 1 — TOKENS, MOTION & BROWSER-SURFACE POLISH
+   Refinement layer. Does not change brand palette or component behavior;
+   only strengthens contrast hooks, focus, motion and native surfaces.
+   ========================================================================= */
+
+:root {
+  /* Text color that sits ON solid gold. White on #D4AF37 is ~2.1:1 (fails
+     WCAG AA); dark ink on gold is ~8:1. Use for gold-button labels/icons. */
+  --text-on-gold: #1C1C1E;
+  /* Accessible gold TEXT on light surfaces (alias of --accent-gold-text). */
+  --gold-text: var(--accent-gold-text, #6B5C17);
+
+  /* Motion tokens — one consistent easing family + durations. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  /* Anchor offset so sticky headers don't cover focused/anchored content. */
+  --scroll-margin: 5rem;
+}
+
+[data-theme="dark"],
+.dark {
+  /* On dark surfaces, white-on-gold keeps better separation; gold text is
+     lightened (already done for --accent-gold-text in dark). */
+  --text-on-gold: #1C1C1E;
+}
+
+/* Headings carry their own weight; anchored targets clear the sticky header. */
+:where(h1, h2, h3, h4, h5, h6, [id]) {
+  scroll-margin-top: var(--scroll-margin);
+}
+
+/* Tabular numerals for data, totals, codes, timestamps. */
+:where(td, th, .tabular, [data-numeric], .dashboard-panel .stat-value, output, time) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native surfaces inherit the palette. */
+:root {
+  accent-color: var(--accent-gold);
+  caret-color: var(--accent-gold);
+  scrollbar-color: rgba(var(--text-primary-rgb), 0.28) transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--text-primary-rgb), 0.28);
+}
+
+/* Balanced headings, pretty body wrap. */
+:where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+:where(p, li) {
+  text-wrap: pretty;
+}
+
+/* Predictable clickable affordance (Tailwind preflight resets buttons). */
+:where(button, [role="button"], summary, label[for], select, a[href]):not(:disabled):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+/* Respect reduced-motion globally (in addition to component-level checks). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visible keyboard focus everywhere; never removed without replacement. */
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Long content safety for flex children. */
+:where(.flex, .inline-flex) > :where(span, p, div, a) {
+  min-width: 0;
+}
