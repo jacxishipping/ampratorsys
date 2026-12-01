@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Session } from 'next-auth';
@@ -12,12 +12,10 @@ import {
 	Search,
 	ChartBar,
 	Users,
-	Inbox,
 	Receipt,
 	ReceiptText,
 	Landmark,
-	CreditCard,
-	Building2,
+	Wallet,
 	Truck,
 	Bot,
 	Network,
@@ -25,7 +23,6 @@ import {
 	Route,
 	ChevronUp,
 	ChevronDown,
-	ShieldCheck,
 	ArrowLeftRight,
 	Settings,
 	Timer,
@@ -33,6 +30,14 @@ import {
 	ChevronRight,
 	LogOut,
 	X,
+	Container,
+	Kanban,
+	Activity,
+	BookOpen,
+	Scale,
+	Handshake,
+	UserRound,
+	UserCog,
 } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -85,7 +90,7 @@ const shipmentNavigation: NavigationItem[] = [
 	{
 		name: 'Containers',
 		href: '/dashboard/containers',
-		icon: Inbox,
+		icon: Container,
 		requiredPermission: 'containers:view',
 	},
 	{
@@ -97,7 +102,7 @@ const shipmentNavigation: NavigationItem[] = [
 	{
 		name: 'Operations Board',
 		href: '/dashboard/operations',
-		icon: ArrowLeftRight,
+		icon: Kanban,
 		requiredPermission: 'shipments:manage',
 	},
 	{
@@ -115,7 +120,7 @@ const shipmentNavigation: NavigationItem[] = [
 	{
 		name: 'Tracking Diagnostics',
 		href: '/dashboard/tracking-diagnostics',
-		icon: ChartBar,
+		icon: Activity,
 		requiredPermission: 'shipments:read_all',
 	},
 ];
@@ -136,7 +141,7 @@ const financeNavigation: NavigationItem[] = [
 	{
 		name: 'Banking',
 		href: '/dashboard/finance/banking',
-		icon: CreditCard,
+		icon: Wallet,
 		requiredPermission: 'finance:view',
 	},
 	{
@@ -148,7 +153,7 @@ const financeNavigation: NavigationItem[] = [
 	{
 		name: 'Company Ledgers',
 		href: '/dashboard/finance/companies',
-		icon: Building2,
+		icon: BookOpen,
 		requiredPermission: 'finance:manage',
 	},
 	{
@@ -160,7 +165,7 @@ const financeNavigation: NavigationItem[] = [
 	{
 		name: 'Price Comparison',
 		href: '/dashboard/finance/price-comparison',
-		icon: ArrowLeftRight,
+		icon: Scale,
 		requiredPermission: 'finance:view',
 	},
 ];
@@ -175,7 +180,7 @@ const companyNavigation: NavigationItem[] = [
 	{
 		name: 'Partner Portals',
 		href: '/dashboard/partner-portals',
-		icon: Users,
+		icon: Handshake,
 		requiredPermission: 'customers:manage',
 	},
 ];
@@ -212,6 +217,11 @@ const settingsNavigation: NavigationItem[] = [
 	{
 		name: 'My Profile',
 		href: '/dashboard/profile',
+		icon: UserRound,
+	},
+	{
+		name: 'Settings',
+		href: '/dashboard/settings',
 		icon: Settings,
 	},
 ];
@@ -226,7 +236,7 @@ const adminNavigation: NavigationItem[] = [
 	{
 		name: 'Users',
 		href: '/dashboard/users',
-		icon: Users,
+		icon: UserCog,
 		requiredPermission: 'users:manage',
 	},
 ];
@@ -287,7 +297,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
 				<DialogPanel
 					as="aside"
 					transition
-					className="absolute bottom-0 left-0 top-0 flex w-[min(300px,85vw)] flex-col overflow-hidden border-r border-[var(--border)] text-[var(--text-primary)] shadow-[0_10px_30px_rgba(var(--text-primary-rgb),0.2)] transition-transform duration-200 data-closed:-translate-x-full motion-reduce:transition-none"
+					className="absolute bottom-0 left-0 top-0 flex w-[min(300px,85vw)] flex-col overflow-hidden border-r border-[var(--border)] text-[var(--text-primary)] shadow-[0_8px_24px_rgba(var(--text-primary-rgb),0.08)] transition-transform duration-200 data-closed:-translate-x-full motion-reduce:transition-none"
 					style={{ background: 'var(--panel)' }}
 				>
 					<SidebarContent
@@ -304,11 +314,10 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
 			{/* Desktop Sidebar */}
 			<aside
 				aria-label="Sidebar navigation"
-				className="hidden shrink-0 overflow-hidden border-r border-[var(--border)] text-[var(--text-primary)] transition-[width] duration-200 md:block"
+				className="hidden h-full shrink-0 overflow-hidden border-r border-[var(--border)] text-[var(--text-primary)] transition-[width] duration-200 motion-reduce:transition-none md:block"
 				style={{
 					width: desktopDrawerWidth,
 					background: 'var(--panel)',
-					boxShadow: 'inset -1px 0 0 var(--border)',
 				}}
 			>
 				<SidebarContent
@@ -339,10 +348,18 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 	const Icon = item.icon;
 	const active = isActive(item.href);
 	const router = useRouter();
+	const linkRef = useRef<HTMLAnchorElement>(null);
 
 	const handlePrefetch = () => {
 		router.prefetch(item.href);
 	};
+
+	useEffect(() => {
+		if (!active) return;
+		const node = linkRef.current;
+		if (!node || node.getClientRects().length === 0) return;
+		node.scrollIntoView({ block: 'nearest' });
+	}, [active]);
 
 	const badgeStyles: Record<BadgeColor, { background: string; color: string; border: string }> = {
 		warning: {
@@ -358,50 +375,59 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 	};
 	const badgeStyle = badgeColor ? badgeStyles[badgeColor] : null;
 	const badgeLabel = typeof badge === 'number' && badge > 99 ? '99+' : badge;
+	const tooltipTitle = typeof badge === 'number' && badge > 0 ? `${item.name} (${badgeLabel})` : item.name;
 
 	const itemLink = (
 		<Link
+			ref={linkRef}
 			href={item.href}
 			onClick={onNavClick}
 			onMouseEnter={handlePrefetch}
 			onFocus={handlePrefetch}
 			aria-current={active ? 'page' : undefined}
 			className={[
-				'group relative flex min-h-11 w-full items-center rounded-lg transition-colors duration-150 md:min-h-9',
+				'group relative flex w-full items-center rounded-lg transition-colors duration-200',
+				'focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgba(var(--accent-gold-rgb),0.45)]',
 				collapsed
-					? isCompact
-						? 'my-0.5 justify-center px-1.5 py-1'
-						: 'my-0.5 justify-center px-2 py-2'
+					? 'min-h-10 justify-center px-0'
 					: isCompact
-						? 'my-0.5 px-2.5 py-1.5 md:min-h-8'
-						: 'my-1 px-3 py-2',
+						? 'min-h-11 gap-2 px-2.5 py-1 md:min-h-9'
+						: 'min-h-11 gap-2.5 px-2.5 py-2 md:min-h-10',
 				active
-					? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
-					: 'text-[var(--text-secondary)] hover:bg-[rgba(var(--accent-gold-rgb),0.08)] hover:text-[var(--text-primary)]',
+					? 'bg-[rgba(var(--accent-gold-rgb),0.14)] text-[var(--text-primary)] hover:bg-[rgba(var(--accent-gold-rgb),0.2)]'
+					: 'text-[var(--text-secondary)] hover:bg-[rgba(var(--text-primary-rgb),0.04)] hover:text-[var(--text-primary)]',
 			].join(' ')}
 		>
+			{active && (
+				<span
+					aria-hidden="true"
+					className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-[var(--accent-gold)]"
+				/>
+			)}
 			{collapsed && <span className="sr-only">{item.name}</span>}
 			<span
 				className={[
-					'flex shrink-0 items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]',
-					active ? '!text-[var(--accent-gold-text)]' : '',
-					collapsed ? '' : 'w-8',
+					'relative flex h-5 w-5 shrink-0 items-center justify-center',
+					active
+						? 'text-[var(--accent-gold-text)]'
+						: 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]',
 				].join(' ')}
 			>
-				<Icon
-					className="h-[18px] w-[18px]"
-				/>
+				<Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.25 : 1.75} />
 				{collapsed && typeof badge === 'number' && badge > 0 && (
 					<span
 						aria-hidden="true"
-						className="absolute right-[14px] top-[6px] h-[7px] w-[7px] rounded-full"
+						className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full ring-2 ring-[var(--panel)]"
 						style={{ backgroundColor: badgeColor === 'error' ? 'var(--error)' : 'var(--warning)' }}
 					/>
 				)}
 			</span>
 			{!collapsed && (
 				<span
-					className="truncate text-[0.9rem] font-medium"
+					className={[
+						'min-w-0 flex-1 truncate leading-5',
+						active ? 'text-[0.875rem] font-semibold' : 'text-[0.875rem] font-medium',
+					].join(' ')}
 					style={isCompact ? { fontSize: '0.8125rem' } : undefined}
 				>
 					{item.name}
@@ -409,7 +435,7 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 			)}
 			{!collapsed && typeof badge === 'number' && badge > 0 && badgeStyle && (
 				<span
-					className="ml-auto inline-flex min-w-[18px] shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-center text-[0.625rem] font-extrabold leading-[1.6]"
+					className="ml-auto inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums leading-none"
 					style={{
 						background: badgeStyle.background,
 						color: badgeStyle.color,
@@ -424,7 +450,7 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 
 	if (collapsed) {
 		return (
-			<Tooltip title={item.name} placement="right" arrow wrapperClassName="flex w-full">
+			<Tooltip title={tooltipTitle} placement="right" arrow wrapperClassName="flex w-full">
 				{itemLink}
 			</Tooltip>
 		);
@@ -445,22 +471,33 @@ type NavSectionProps = {
 
 const ADMIN_SECTION_STORAGE_KEY = 'sidebar_admin_collapsed';
 
-const sectionIcons: Partial<Record<string, LucideIcon>> = {
-	Operations: Package,
-	Finance: Landmark,
-	'Companies & Customers': Building2,
-	'AI & Documents': Bot,
-	Settings,
-	Admin: ShieldCheck,
-};
+function prefersReducedMotion() {
+	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function usePrefersReducedMotion() {
+	return useSyncExternalStore(
+		(onStoreChange) => {
+			const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+			media.addEventListener('change', onStoreChange);
+			return () => media.removeEventListener('change', onStoreChange);
+		},
+		prefersReducedMotion,
+		() => false,
+	);
+}
 
 function isNavigationItemActive(pathname: string, href: string) {
 	if (href === '/dashboard') {
 		return pathname === '/dashboard';
 	}
 
-	if (href === '/dashboard/finance' || href === '/dashboard/settings') {
+	if (href === '/dashboard/finance') {
 		return pathname === href;
+	}
+
+	if (href === '/dashboard/settings') {
+		return pathname === href || (pathname.startsWith(`${href}/`) && !pathname.startsWith('/dashboard/settings/call-agent'));
 	}
 
 	return pathname === href || pathname.startsWith(`${href}/`);
@@ -475,24 +512,20 @@ function filterNavigationItems(items: NavigationItem[], role?: string) {
 }
 
 function NavSection({ title, items, role, isActive, badgeMap, onNavClick, collapsed }: NavSectionProps) {
-	const SectionIcon = title ? sectionIcons[title] : undefined;
 	const visibleItems = filterNavigationItems(items, role);
 	if (visibleItems.length === 0) return null;
 
 	return (
-		<div className="mb-0.5">
+		<div className={title && !collapsed ? 'mt-4' : undefined}>
 			{title && !collapsed && (
-				<div className="mt-1 px-4 py-1">
-					<span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-[0.5px] text-[var(--text-secondary)]">
-						{SectionIcon && <SectionIcon className="h-3 w-3" />}
-						{title}
-					</span>
-				</div>
+				<p className="mb-1 pl-10 pr-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+					{title}
+				</p>
 			)}
 			{title && collapsed && (
-				<JXDivider className="my-1.5 mx-2.5 !border-[var(--border)]" />
+				<JXDivider className="!mx-2 !my-2 !border-[var(--border)]" />
 			)}
-			<ul className="px-2 py-0">
+			<ul className="flex flex-col gap-0.5">
 				{visibleItems.map((item) => (
 					<li key={item.name}>
 						<NavItem
@@ -527,14 +560,14 @@ function CollapsibleAdminSection({
 	isMobile?: boolean;
 }) {
 	const visibleItems = filterNavigationItems(items, role);
-	const SectionIcon = sectionIcons.Admin;
+	const reduceMotion = usePrefersReducedMotion();
 	if (visibleItems.length === 0) return null;
 
 	if (isSidebarCollapsed) {
 		return (
-			<div className="mb-0.5">
-				<JXDivider className="my-1.5 mx-2.5 !border-[var(--border)]" />
-				<ul className="px-2 py-0">
+			<div>
+				<JXDivider className="!mx-2 !my-2 !border-[var(--border)]" />
+				<ul className="flex flex-col gap-0.5">
 					{visibleItems.map((item) => (
 						<li key={item.name}>
 							<NavItem
@@ -553,20 +586,19 @@ function CollapsibleAdminSection({
 	}
 
 	return (
-		<div className="mb-0.5">
+		<div className="mt-4">
 			<button
 				type="button"
-				className="mt-1 flex min-h-11 w-full items-center justify-between rounded-lg px-4 py-1 text-left transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-inset"
+				className="flex min-h-11 w-full items-center justify-between rounded-lg py-1 pl-10 pr-2 text-left transition-colors duration-200 hover:bg-[rgba(var(--text-primary-rgb),0.04)] focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgba(var(--accent-gold-rgb),0.45)] md:min-h-9"
 				onClick={onToggleCollapsed}
 				aria-expanded={!collapsed}
 				aria-controls={isMobile ? 'dashboard-admin-navigation-mobile' : 'dashboard-admin-navigation'}
 			>
-				<span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-[0.5px] text-[var(--text-secondary)]">
-					{SectionIcon && <SectionIcon className="h-3 w-3" />}
+				<span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-secondary)]">
 					Admin
 				</span>
 				<span aria-hidden="true" className="flex h-6 w-6 items-center justify-center text-[var(--text-secondary)]">
-					{collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+					{collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
 				</span>
 			</button>
 			<AnimatePresence initial={false}>
@@ -576,10 +608,10 @@ function CollapsibleAdminSection({
 						initial={{ height: 0, opacity: 0 }}
 						animate={{ height: 'auto', opacity: 1 }}
 						exit={{ height: 0, opacity: 0 }}
-						transition={{ duration: 0.2 }}
+						transition={{ duration: reduceMotion ? 0 : 0.2 }}
 						className="overflow-hidden"
 					>
-						<ul className="px-2 py-0">
+						<ul className="flex flex-col gap-0.5">
 							{visibleItems.map((item) => (
 								<li key={item.name}>
 									<NavItem
@@ -686,14 +718,17 @@ function SidebarContent({
 						onClick={onNavClick}
 						aria-label="Close menu"
 						style={{ fontFamily: 'inherit' }}
-						className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.3)] hover:!text-[var(--text-primary)] !shadow-none"
+						className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.3)] hover:!text-[var(--text-primary)] focus-visible:!outline-none focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.45)] !shadow-none"
 					>
 						<X className="h-5 w-5" />
 					</JacxiButton>
 				</JXBox>
 			)}
 
-			<nav aria-label={isMobile ? 'Mobile workspace' : 'Workspace'} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-1 py-3">
+			<nav
+				aria-label={isMobile ? 'Mobile workspace' : 'Workspace'}
+				className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain scroll-py-3 px-2 py-2 [scrollbar-color:rgba(var(--text-primary-rgb),0.28)_transparent] [scrollbar-width:thin]"
+			>
 				{/* Main */}
 				<NavSection items={mainNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
 
@@ -717,25 +752,23 @@ function SidebarContent({
 
 			</nav>
 			{collapsed ? (
-				<JXBox
-					padding="none"
-					border={false}
-					className="flex flex-col items-center gap-2 p-2 !rounded-none"
-					style={{
-						borderTop: '1px solid var(--border)',
-						background: 'rgba(var(--panel-rgb), 0.92)',
-						fontFamily: 'inherit',
-					}}
-				>
+				<footer className="flex flex-col items-center gap-1.5 border-t border-[var(--border)] bg-[var(--panel)] p-2">
 					<Tooltip title={`${userName} (${userRole || 'user'})`} placement="right">
-						<JXAvatar
-							name={userName}
-							src={userImage}
-							shape="circle"
-							size="sm"
-							gradientClass="from-[var(--jx-accent-500)] to-[var(--jx-accent-700)]"
-							className="!h-8 !w-8 !text-[0.875rem]"
-						/>
+						<Link
+							href="/dashboard/profile"
+							onClick={onNavClick}
+							aria-label={`${userName}, ${userRole || 'user'}`}
+							className="flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 hover:bg-[rgba(var(--text-primary-rgb),0.04)] focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.45)]"
+						>
+							<JXAvatar
+								name={userName}
+								src={userImage}
+								shape="circle"
+								size="sm"
+								gradientClass="from-[var(--jx-accent-500)] to-[var(--jx-accent-700)]"
+								className="!h-8 !w-8 !text-[0.875rem]"
+							/>
+						</Link>
 					</Tooltip>
 					{onToggleCollapse && (
 						<Tooltip title="Expand sidebar" placement="right">
@@ -746,8 +779,9 @@ function SidebarContent({
 									tone="primary"
 									onClick={onToggleCollapse}
 									aria-label="Expand sidebar"
+									aria-expanded={false}
 									style={{ fontFamily: 'inherit' }}
-									className="!h-8 !w-8 !min-h-8 !min-w-8 !rounded-md !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--accent-gold-text)] !shadow-none"
+									className="!h-10 !w-10 !min-h-10 !min-w-10 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--accent-gold-text)] focus-visible:!outline-none focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.45)] !shadow-none"
 								>
 									<ChevronRight className="h-[18px] w-[18px]" />
 								</JacxiButton>
@@ -763,27 +797,24 @@ function SidebarContent({
 								onClick={() => signOut({ callbackUrl: '/auth/signin' })}
 								aria-label="Sign out"
 								style={{ fontFamily: 'inherit' }}
-								className="!h-8 !w-8 !min-h-8 !min-w-8 !rounded-md !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--error-rgb),0.1)] hover:!text-[var(--error)] !shadow-none"
+								className="!h-10 !w-10 !min-h-10 !min-w-10 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--error-rgb),0.1)] hover:!text-[var(--error)] focus-visible:!outline-none focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.45)] !shadow-none"
 							>
 								<LogOut className="h-[18px] w-[18px]" />
 							</JacxiButton>
 						</span>
 					</Tooltip>
-				</JXBox>
+				</footer>
 			) : (
-				<JXBox
-					padding="none"
-					border={false}
-					className="px-3 py-3 !rounded-none"
-					style={{
-						borderTop: '1px solid var(--border)',
-						paddingBottom: isMobile ? 'calc(16px + env(safe-area-inset-bottom, 0px))' : '12px',
-						background: 'rgba(var(--panel-rgb), 0.92)',
-						fontFamily: 'inherit',
-					}}
+				<footer
+					className="border-t border-[var(--border)] bg-[var(--panel)] px-2 py-2"
+					style={{ paddingBottom: isMobile ? 'calc(8px + env(safe-area-inset-bottom, 0px))' : undefined }}
 				>
-					<div className="mb-5 flex items-center justify-between">
-						<div className="flex min-w-0 flex-1 items-center gap-3">
+					<div className="flex items-center gap-1">
+						<Link
+							href="/dashboard/profile"
+							onClick={onNavClick}
+							className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1.5 transition-colors duration-200 hover:bg-[rgba(var(--text-primary-rgb),0.04)] focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgba(var(--accent-gold-rgb),0.45)]"
+						>
 							<JXAvatar
 								name={userName}
 								src={userImage}
@@ -792,26 +823,27 @@ function SidebarContent({
 								gradientClass="from-[var(--jx-accent-500)] to-[var(--jx-accent-700)]"
 								className="!h-8 !w-8 !text-[0.875rem]"
 							/>
-							<div className="min-w-0">
-								<p className="overflow-hidden text-ellipsis whitespace-nowrap text-[0.875rem] font-semibold text-[var(--text-primary)]">
+							<span className="min-w-0">
+								<span className="block truncate text-[0.875rem] font-semibold leading-5 text-[var(--text-primary)]">
 									{userName}
-								</p>
-								<p className="text-[0.75rem] capitalize text-[var(--text-secondary)]">
+								</span>
+								<span className="block truncate text-[0.75rem] capitalize leading-4 text-[var(--text-secondary)]">
 									{userRole || 'user'}
-								</p>
-							</div>
-						</div>
+								</span>
+							</span>
+						</Link>
 						{onToggleCollapse && (
 							<Tooltip title="Collapse sidebar" placement="right">
-								<span className="inline-flex">
+								<span className="inline-flex shrink-0">
 									<JacxiButton
 										type="button"
 										variant="outline"
 										tone="primary"
 										onClick={onToggleCollapse}
 										aria-label="Collapse sidebar"
+										aria-expanded={true}
 										style={{ fontFamily: 'inherit' }}
-										className="!h-8 !w-8 !min-h-8 !min-w-8 !rounded-md !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--text-primary)] !shadow-none"
+										className="!h-10 !w-10 !min-h-10 !min-w-10 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--text-primary)] focus-visible:!outline-none focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.45)] !shadow-none"
 									>
 										<ChevronLeft className="h-[18px] w-[18px]" />
 									</JacxiButton>
@@ -826,11 +858,14 @@ function SidebarContent({
 						spring
 						onClick={() => signOut({ callbackUrl: '/auth/signin' })}
 						style={{ fontFamily: 'inherit' }}
-						className="!border-[var(--border)] !bg-transparent !text-[var(--text-primary)] !font-semibold !normal-case hover:!border-[var(--accent-gold)] hover:!bg-[rgba(var(--accent-gold-rgb),0.08)]"
+						className="!mt-2 !min-h-11 !rounded-lg !border-[var(--border)] !bg-transparent !text-[var(--text-primary)] !font-semibold !normal-case !shadow-none hover:!border-[var(--accent-gold)] hover:!bg-[rgba(var(--accent-gold-rgb),0.08)] focus-visible:!outline-none focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.45)] md:!min-h-10"
 					>
-						Sign Out
+						<span className="inline-flex items-center justify-center gap-2">
+							<LogOut className="h-4 w-4" aria-hidden="true" />
+							Sign Out
+						</span>
 					</JXButton>
-				</JXBox>
+				</footer>
 			)}
 		</div>
 	);
