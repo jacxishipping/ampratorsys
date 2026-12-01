@@ -2,15 +2,15 @@
 
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { motion, useScroll, useTransform, useSpring, type Variants } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Clock, MapPin, Search, Ship, Package, ArrowRight, Camera } from 'lucide-react';
-import Link from 'next/link';
+import { motion, MotionConfig, useReducedMotion } from 'framer-motion';
+import { AlertCircle, CheckCircle2, Clock, MapPin, Search, Ship, Package, ArrowRight, Camera, LoaderCircle } from 'lucide-react';
+import { Button } from '@/components/design-system';
 import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
 import TrackingRouteMap from '@/components/tracking/TrackingRouteMap';
-import LandingScrollAnimator from '@/components/sections/home/LandingScrollAnimator';
 import { BarcodeScannerModal } from '@/components/ui/BarcodeScannerModal';
 import { sanitizeTrackNumber } from '@/lib/tracking-sanitize';
+import { useHydrated } from '@/hooks/useHydrated';
 
 interface TrackingEventEntry {
 	id: string;
@@ -70,34 +70,20 @@ const formatDisplayDate = (value?: string) => {
 	});
 };
 
-const containerVariants: Variants = {
-	hidden: { opacity: 0 },
-	visible: {
-		opacity: 1,
-		transition: { staggerChildren: 0.1, delayChildren: 0.1 },
-	},
-};
-
-const itemVariants: Variants = {
-	hidden: { opacity: 0, y: 24 },
-	visible: {
-		opacity: 1,
-		y: 0,
-		transition: { duration: 0.6, ease: 'easeOut' as const },
-	},
-};
-
 export default function TrackingPage() {
 	return (
-		<Suspense fallback={null}>
+		<Suspense fallback={<div role="status" className="flex min-h-svh items-center justify-center bg-[var(--background)] text-[var(--text-secondary)]">Loading shipment tracking…</div>}>
 			<TrackingPageInner />
 		</Suspense>
 	);
 }
 
 function TrackingPageInner() {
+	const hydrated = useHydrated();
 	const searchParams = useSearchParams();
-	const heroRef = useRef<HTMLElement>(null);
+	const trackingInputRef = useRef<HTMLInputElement>(null);
+	const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+	const reduceMotion = useReducedMotion();
 	const initialParam =
 		searchParams.get('vin') ||
 		searchParams.get('container') ||
@@ -114,9 +100,11 @@ function TrackingPageInner() {
 	const [showRouteMap, setShowRouteMap] = useState(false);
 	const autoSearchDone = useRef(false);
 
-	const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-	const smoothY = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
-	const heroContentY = useTransform(smoothY, [0, 1], ['0%', '30%']);
+	useEffect(() => {
+		if (!trackingDetails) return;
+		resultsHeadingRef.current?.focus({ preventScroll: true });
+		resultsHeadingRef.current?.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+	}, [trackingDetails, reduceMotion]);
 
 	const handleTrack = useCallback(async (overrideValue?: string) => {
 		const raw = (overrideValue ?? trackingNumber).trim();
@@ -124,12 +112,14 @@ function TrackingPageInner() {
 		if (!value) {
 			setErrorMessage('Enter a container or tracking number to continue.');
 			setTrackingDetails(null);
+			trackingInputRef.current?.focus();
 			return;
 		}
 
 		setIsLoading(true);
 		setErrorMessage(null);
 		setTrackingDetails(null);
+		setShowRouteMap(false);
 
 		try {
 			const response = await fetch('/api/tracking', {
@@ -187,11 +177,14 @@ function TrackingPageInner() {
 	useEffect(() => {
 		const langParam = searchParams.get('lang');
 		const isRtl = langParam === 'ps' || langParam === 'dr';
+		const previousLang = document.documentElement.lang;
+		const previousDirection = document.documentElement.dir;
 		document.documentElement.lang = langParam || 'en';
 		document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
 
 		return () => {
-			document.documentElement.dir = 'ltr';
+			document.documentElement.lang = previousLang;
+			document.documentElement.dir = previousDirection;
 		};
 	}, [searchParams]);
 
@@ -199,273 +192,125 @@ function TrackingPageInner() {
 	const customerMilestones = trackingDetails?.customerTracking?.milestones || [];
 
 	return (
-		<div className="min-h-screen bg-[#F9FAFB] text-gray-900">
-			<LandingScrollAnimator />
+		<MotionConfig reducedMotion="user">
+		<div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
 			<Header isAuthenticated={false} />
 
 			{/* ── Hero Section ── */}
-			<section
-				ref={heroRef}
-				className="relative isolate overflow-hidden min-h-[60vh] flex flex-col justify-center pt-28 pb-16 px-4 sm:px-6 lg:px-8"
-			>
-				{/* Grid texture */}
-				<div className="pointer-events-none absolute inset-0 -z-10 bg-[url('/grid.svg')] bg-[length:40px_40px] opacity-[0.04]" />
-				{/* Radial glow */}
-				<div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(212,175,55,0.07),transparent)]" />
-
-				<motion.div
-					style={{ y: heroContentY }}
-					className="mx-auto w-full max-w-4xl"
-				>
-					<motion.div
-						variants={containerVariants}
-						initial="hidden"
-						animate="visible"
-						className="text-center"
-					>
-						{/* Label */}
-						<motion.div variants={itemVariants} className="inline-flex items-center gap-3 justify-center mb-8">
-							<span className="h-px w-6 bg-[#D4AF37]" />
-							<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17] font-semibold">Live tracking</span>
-							<span className="h-px w-6 bg-[#D4AF37]" />
-						</motion.div>
-
-						{/* Headline */}
-						<motion.h1
-							variants={itemVariants}
-							className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] mb-6"
-						>
-							Track Your{' '}
-							<span className="relative inline-block">
-								<span className="relative z-10">Shipment</span>
-								<motion.span
-									initial={{ scaleX: 0 }}
-									animate={{ scaleX: 1 }}
-									transition={{ duration: 0.9, delay: 0.6, ease: 'circOut' as const }}
-									style={{ originX: 0 }}
-									className="absolute bottom-1 left-0 right-0 h-3 md:h-4 bg-[#D4AF37]/30 -z-10 -rotate-1"
-								/>
-							</span>
-						</motion.h1>
-
-						<motion.p variants={itemVariants} className="text-lg text-black/60 font-medium mb-12 max-w-xl mx-auto">
-							Enter your container or tracking number for real-time updates on your vehicle shipment.
-						</motion.p>
-
-						{/* Search Card */}
-						<motion.div
-							variants={itemVariants}
-							className="relative rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_20px_60px_-10px_rgba(0,0,0,0.08)] p-6 sm:p-8"
-						>
-							{/* subtle inner glow */}
-							<div className="pointer-events-none absolute inset-0 rounded-[2rem] bg-gradient-to-br from-[#D4AF37]/5 to-transparent" />
-
-							<form
-								onSubmit={(e) => { e.preventDefault(); handleTrack(); }}
-								className="relative flex flex-col sm:flex-row gap-3"
-								role="search"
-								aria-label="Container tracking search"
-							>
-								<div className="flex-1 relative">
-									<label htmlFor="tracking-input" className="sr-only">Container or tracking number</label>
-									<Package className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-black/30 pointer-events-none" aria-hidden="true" />
-									<input
-										id="tracking-input"
-										type="text"
-										value={trackingNumber}
-										onChange={(e) => setTrackingNumber(e.target.value)}
-										placeholder="Enter container number, VIN, or scan QR code"
-										autoComplete="off"
-										aria-required="true"
-										aria-describedby={errorMessage ? 'tracking-error' : undefined}
-										className="w-full pl-12 pr-14 py-4 text-base rounded-xl bg-[#F9FAFB] border border-black/[0.06] text-gray-900 placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37]/60 transition-all touch-manipulation"
-									/>
-									<button
-										type="button"
-										onClick={() => setScannerOpen(true)}
-										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/60 hover:text-[#6B5C17] hover:bg-black/5 transition-colors"
-										title="Scan Barcode or QR Code"
-										aria-label="Scan barcode or QR code"
-									>
-										<Camera className="w-5 h-5" />
-									</button>
+			<section aria-labelledby="tracking-title" className="px-4 pb-8 pt-28 sm:px-6 sm:pb-10 sm:pt-36 lg:px-8">
+				<div className="mx-auto max-w-4xl">
+					<h1 id="tracking-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Track your shipment</h1>
+					<p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">Enter your container or tracking number for real-time updates on your vehicle shipment.</p>
+					<div className="mt-7 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5 sm:p-7">
+						<form onSubmit={(e) => { e.preventDefault(); handleTrack(); }} role="search" aria-label="Container tracking search" aria-busy={!hydrated || isLoading}>
+							<label htmlFor="tracking-input" className="mb-2 block text-sm font-medium">Container number, VIN or tracking number</label>
+							<div className="flex flex-col gap-3 sm:flex-row">
+								<div className="relative min-w-0 flex-1">
+									<input ref={trackingInputRef} id="tracking-input" type="text" dir="ltr" value={trackingNumber} onChange={(e) => { setTrackingNumber(e.target.value); setErrorMessage(null); }} placeholder="Enter your tracking number" autoComplete="off" autoCapitalize="characters" spellCheck={false} disabled={!hydrated || isLoading} aria-required="true" aria-invalid={Boolean(errorMessage)} aria-describedby={`tracking-hint${errorMessage ? ' tracking-error' : ''}`} className="min-h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--panel)] py-3 pl-4 pr-14 text-base text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-secondary)] hover:border-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] disabled:opacity-60 aria-invalid:border-[var(--error-dark)]" />
+									<button type="button" onClick={() => setScannerOpen(true)} disabled={!hydrated || isLoading} className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--background)] hover:text-[var(--accent-gold-text)] disabled:opacity-50" title="Scan barcode or QR code" aria-label="Scan barcode or QR code"><Camera className="h-5 w-5" aria-hidden="true" /></button>
 								</div>
-								<motion.button
-									type="submit"
-									disabled={isLoading}
-									whileHover={{ scale: 1.02 }}
-									whileTap={{ scale: 0.97 }}
-									className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gray-900 px-8 py-4 text-sm font-bold text-white sm:w-auto w-full transition-all duration-300 disabled:opacity-60"
-									aria-label={isLoading ? 'Tracking shipment' : 'Track shipment'}
-								>
-									<div className="absolute inset-0 translate-y-full bg-[#D4AF37] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0" />
-									{isLoading ? (
-										<span className="relative z-10 flex items-center gap-2">
-											<span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-											Tracking…
-										</span>
-									) : (
-										<span className="relative z-10 flex items-center gap-2 group-hover:text-gray-900 transition-colors duration-300">
-											<Search className="w-4 h-4" aria-hidden="true" />
-											Track Now
-											<ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
-										</span>
-									)}
-								</motion.button>
-							</form>
-
-							{errorMessage && (
-								<motion.div
-									id="tracking-error"
-									initial={{ opacity: 0, y: -8 }}
-									animate={{ opacity: 1, y: 0 }}
-									className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/8 px-4 py-3 text-sm text-red-600 mt-4"
-								>
-									<AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-									<span>{errorMessage}</span>
-								</motion.div>
-							)}
-						</motion.div>
-					</motion.div>
-				</motion.div>
+								<Button type="submit" size="lg" disabled={!hydrated} loading={isLoading} loadingLabel="Tracking…" icon={<Search className="h-4 w-4" />} className="!min-h-12 !rounded-xl sm:shrink-0">{isLoading ? 'Tracking…' : 'Track shipment'}</Button>
+							</div>
+							<p id="tracking-hint" className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">Find the number in your booking confirmation or shipping documents, or scan a barcode or QR code.</p>
+						</form>
+						{errorMessage && <div id="tracking-error" role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-[rgba(var(--error-rgb),0.3)] bg-[rgba(var(--error-rgb),0.08)] px-4 py-3 text-sm text-[var(--error-dark)]"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /><span>{errorMessage}</span></div>}
+					</div>
+				</div>
 			</section>
 
-			{/* ── Marquee strip ── */}
-			<div className="relative overflow-hidden border-y border-black/[0.04] py-5 bg-[#F9FAFB] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-				<motion.div
-					className="flex items-center gap-16 whitespace-nowrap px-8"
-					animate={{ x: ['0%', '-33.333%'] }}
-					transition={{ duration: 35, ease: 'linear', repeat: Infinity }}
-				>
-					{Array.from({ length: 3 }).flatMap((_, gi) =>
-						['Container tracking', 'Real-time updates', 'Live route visibility', 'USA → Afghanistan', 'Herat • Kabul • Kandahar'].map((t) => (
-							<span key={`${gi}-${t}`} className="flex items-center gap-10">
-								<span className="text-sm font-bold uppercase tracking-[0.2em] text-slate-900/50">{t}</span>
-								<span className="text-[#D4AF37] text-lg font-serif">+</span>
-							</span>
-						))
-					)}
-				</motion.div>
-			</div>
-
 			{/* ── Results ── */}
-			<div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-20 space-y-12">
+			<div className="mx-auto max-w-4xl space-y-8 px-4 pb-12 sm:px-6 lg:px-8">
+				{isLoading && <div role="status" className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6"><p className="flex items-center gap-2 text-sm text-[var(--text-secondary)]"><LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />Looking up your shipment…</p><div aria-hidden="true" className="mt-5 grid animate-pulse grid-cols-2 gap-4 motion-reduce:animate-none sm:grid-cols-4">{[0, 1, 2, 3].map((item) => <div key={item} className="h-16 rounded-lg bg-[var(--background)]" />)}</div></div>}
 
 				{/* Empty state */}
-				{!trackingDetails && !errorMessage && (
-					<motion.div
-						initial={{ opacity: 0, y: 24 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.6, delay: 0.2 }}
-						className="relative rounded-[2rem] border border-black/[0.05] bg-white p-12 text-center overflow-hidden"
-					>
-						<div className="pointer-events-none absolute inset-0 bg-[url('/grid.svg')] bg-[length:40px_40px] opacity-[0.03]" />
-						<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(212,175,55,0.05),transparent)]" />
-						<div className="relative z-10">
-							<div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[1.5rem] border border-black/5 bg-[#F9FAFB]">
-								<Ship className="w-9 h-9 text-[#D4AF37]" />
-							</div>
-							<div className="inline-flex items-center gap-3 justify-center mb-4">
-								<span className="h-px w-6 bg-[#D4AF37]" />
-								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17] font-semibold">How it works</span>
-								<span className="h-px w-6 bg-[#D4AF37]" />
-							</div>
-							<h2 className="text-2xl font-extrabold tracking-tight mb-3">Need your tracking number?</h2>
-							<p className="text-black/60 font-medium mb-6 max-w-md mx-auto">
+				{!trackingDetails && !isLoading && (
+					<div className="flex flex-col items-start gap-4 border-t border-[var(--border)] py-7 sm:flex-row">
+						<Ship className="mt-1 h-6 w-6 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+						<div>
+							<h2 className="text-base font-semibold">Need your tracking number?</h2>
+							<p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
 								Your container number is found in your booking confirmation email or shipping documents.
 							</p>
-							<p className="text-sm text-black/60">
+							<p className="mt-2 text-sm text-[var(--text-secondary)]">
 								Need help?{' '}
-								<a href="mailto:support@ampratorsys.com" className="text-[#6B5C17] hover:underline font-semibold">Contact our team</a>
+								<a href="mailto:support@ampratorsys.com" className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-gold-text)] underline-offset-4 hover:underline">Contact our team</a>
 							</p>
 						</div>
-					</motion.div>
+					</div>
 				)}
 
 				{/* Tracking Results */}
 				{trackingDetails && (
-					<div className="space-y-10 landing-reveal is-visible">
+					<div className="space-y-6">
+						<h2 ref={resultsHeadingRef} tabIndex={-1} className="scroll-mt-24 text-xl font-semibold">Shipment status</h2>
 
 						{/* Container Details Card */}
-						<motion.div
-							initial={{ opacity: 0, y: 28 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.5 }}
-							className="relative rounded-[2rem] border border-black/[0.05] bg-white p-8 sm:p-10 overflow-hidden"
-						>
-							<div className="pointer-events-none absolute inset-0 bg-[url('/grid.svg')] bg-[length:40px_40px] opacity-[0.025]" />
-							<div className="pointer-events-none absolute top-0 right-0 h-64 w-64 rounded-full bg-[#D4AF37]/5 blur-[80px]" />
-
-							<div className="relative z-10">
-								<div className="inline-flex items-center gap-3 mb-8">
-									<span className="h-px w-6 bg-[#D4AF37]" />
-									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Container details</span>
-								</div>
-
-								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+						<section aria-label="Container details" className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5 sm:p-7">
+								<dl className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Container</p>
-										<p className="text-lg font-extrabold tracking-tight break-all">{trackingDetails.containerNumber}</p>
+										<dt className="mb-2 text-xs font-medium text-[var(--text-secondary)]">Container</dt>
+										<dd className="break-all font-mono text-lg font-semibold">{trackingDetails.containerNumber}</dd>
 										{trackingDetails.company?.name && (
-											<p className="text-xs text-black/60 mt-1">Carrier: {trackingDetails.company.name}</p>
+											<dd className="mt-1 text-xs text-[var(--text-secondary)]">Carrier: {trackingDetails.company.name}</dd>
 										)}
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Status</p>
-										<span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-1.5 text-sm font-bold text-[#D4AF37]">
-											<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+										<dt className="mb-2 text-xs font-medium text-[var(--text-secondary)]">Status</dt>
+										<dd className="inline-flex items-center gap-2 rounded-full bg-[rgba(var(--accent-gold-rgb),0.12)] px-3 py-1.5 text-sm font-semibold text-[var(--accent-gold-text)]">
+											<Package className="h-4 w-4 shrink-0" aria-hidden="true" />
 											{trackingDetails.customerTracking?.currentStageLabel || trackingDetails.shipmentStatus || 'In Transit'}
-										</span>
+										</dd>
 										{trackingDetails.customerTracking?.summary && (
-											<p className="mt-2 text-sm text-black/60 font-medium">{trackingDetails.customerTracking.summary}</p>
+										<dd className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{trackingDetails.customerTracking.summary}</dd>
 										)}
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Current location</p>
-										<p className="text-sm font-bold text-gray-900">{trackingDetails.currentLocation || '—'}</p>
+										<dt className="mb-2 text-xs font-medium text-[var(--text-secondary)]">Current location</dt>
+										<dd className="text-sm font-medium">{trackingDetails.currentLocation || '—'}</dd>
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-2">Est. arrival</p>
-										<p className="text-sm font-bold text-gray-900">{formatDisplayDate(trackingDetails.estimatedArrival) || '—'}</p>
+										<dt className="mb-2 text-xs font-medium text-[var(--text-secondary)]">Est. arrival</dt>
+										<dd className="text-sm font-medium tabular-nums">{formatDisplayDate(trackingDetails.estimatedArrival) || '—'}</dd>
 									</div>
-								</div>
+								</dl>
 
-								<div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-black/[0.04]">
+								<dl className="grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-6 sm:grid-cols-3">
 									{[
 										{ label: 'Origin', value: trackingDetails.origin },
 										{ label: 'Destination', value: trackingDetails.destination },
 										{ label: 'Container type', value: trackingDetails.containerType },
 									].map(({ label, value }) => (
 										<div key={label}>
-											<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 font-mono mb-1">{label}</p>
-											<p className="text-sm font-bold text-gray-900">{value || '—'}</p>
+											<dt className="mb-2 text-xs font-medium text-[var(--text-secondary)]">{label}</dt>
+											<dd className="text-sm font-medium">{value || '—'}</dd>
 										</div>
 									))}
-								</div>
-							</div>
-						</motion.div>
+								</dl>
+						</section>
 
 						{/* Interactive Route Map Toggle */}
 						{trackingDetails.customerTracking && (
 							<div className="flex justify-end">
-								<button
-									type="button"
+								<Button variant="outline"
 									onClick={() => setShowRouteMap((prev) => !prev)}
-									className="inline-flex items-center gap-2 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-5 py-2.5 text-sm font-bold text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all shadow-sm"
+									aria-expanded={showRouteMap}
+									aria-controls="tracking-route-map"
+									className="!min-h-11 !rounded-xl"
 								>
 									<Ship className="w-4 h-4" />
 									<span>{showRouteMap ? 'Hide Route Map' : 'View Interactive Route Map'}</span>
-								</button>
+								</Button>
 							</div>
 						)}
 
 						{/* Route Map (Only on demand) */}
 						{trackingDetails.customerTracking && showRouteMap && (
 							<motion.div
+								id="tracking-route-map"
 								initial={{ opacity: 0, scale: 0.97 }}
 								animate={{ opacity: 1, scale: 1 }}
 								transition={{ duration: 0.4 }}
-								className="relative rounded-[2rem] border border-black/[0.05] bg-white p-2 overflow-hidden shadow-lg"
+								className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-2"
 							>
 								<TrackingRouteMap
 									progressPercent={trackingDetails.customerTracking.progressPercent || progressValue || 0}
@@ -478,28 +323,16 @@ function TrackingPageInner() {
 						)}
 
 						{/* Milestones */}
-						<motion.div
-							initial={{ opacity: 0, y: 24 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.5, delay: 0.2 }}
-						>
-							<div className="inline-flex items-center gap-3 mb-8">
-								<span className="h-px w-6 bg-[#D4AF37]" />
-								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Milestone updates</span>
-							</div>
+						<section aria-labelledby="milestones-title">
+							<h2 id="milestones-title" className="mb-4 text-xl font-semibold">Shipment milestones</h2>
 
-							<h2 className="text-3xl font-extrabold tracking-tight mb-6">
-								Live Status &{' '}
-								<span className="text-black/60 italic font-serif font-light">Journey</span>
-							</h2>
-
-							<div className="space-y-4">
+							<ol className="space-y-3">
 								{customerMilestones.length === 0 && (
-									<div className="rounded-[1.5rem] border border-black/[0.05] bg-white px-8 py-6 text-sm text-black/60 font-medium">
+									<li className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-5 py-6 text-sm text-[var(--text-secondary)]">
 										No shipment milestones available yet.
-									</div>
+									</li>
 								)}
-								{customerMilestones.map((milestone, idx) => {
+								{customerMilestones.map((milestone) => {
 									const Icon = milestone.state === 'complete'
 										? CheckCircle2
 										: milestone.state === 'current'
@@ -508,95 +341,77 @@ function TrackingPageInner() {
 									const isComplete = milestone.state === 'complete';
 									const isCurrent = milestone.state === 'current';
 									return (
-										<motion.div
+										<li
 											key={milestone.key}
-											initial={{ opacity: 0, x: -20 }}
-											animate={{ opacity: 1, x: 0 }}
-											transition={{ duration: 0.4, delay: 0.05 * idx }}
-											className={`group relative rounded-[1.5rem] border p-6 sm:p-8 transition-all duration-300 overflow-hidden ${
+											aria-current={isCurrent ? 'step' : undefined}
+											className={`rounded-2xl border p-5 sm:p-6 ${
 												isCurrent
-													? 'border-[#D4AF37]/30 bg-white shadow-[0_8px_30px_rgba(212,175,55,0.08)]'
-													: 'border-black/[0.05] bg-white hover:shadow-[0_4px_20px_rgba(0,0,0,0.05)]'
+													? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.06)]'
+													: 'border-[var(--border)] bg-[var(--panel)]'
 											}`}
 										>
-											{isCurrent && (
-												<div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#D4AF37]/5 to-transparent" />
-											)}
 											<div className="relative z-10 flex flex-col gap-3">
-												<div className="flex items-center gap-4">
+												<div className="flex flex-wrap items-center gap-3">
 													<div className={`flex h-10 w-10 items-center justify-center rounded-xl flex-shrink-0 ${
-														isComplete ? 'bg-green-50 border border-green-500/20'
-														: isCurrent ? 'bg-[#D4AF37]/10 border border-[#D4AF37]/30'
-														: 'bg-[#F9FAFB] border border-black/[0.06]'
+														isComplete ? 'bg-[rgba(var(--success-rgb),0.12)]'
+														: isCurrent ? 'bg-[rgba(var(--accent-gold-rgb),0.12)]'
+														: 'bg-[var(--background)]'
 													}`}>
 														<Icon className={`w-5 h-5 ${
-															isComplete ? 'text-green-500'
-															: isCurrent ? 'text-[#D4AF37]'
-															: 'text-black/30'
-														}`} />
+															isComplete ? 'text-[var(--success-dark)]'
+															: isCurrent ? 'text-[var(--accent-gold-text)]'
+															: 'text-[var(--text-secondary)]'
+														}`} aria-hidden="true" />
 													</div>
 													<div className="flex-1 min-w-0">
-														<h3 className="text-base font-extrabold tracking-tight">{milestone.label}</h3>
+														<h3 className="text-base font-semibold"><span className="sr-only">{isComplete ? 'Completed: ' : isCurrent ? 'Current: ' : 'Pending: '}</span>{milestone.label}</h3>
 														{isCurrent && (
-															<span className="inline-flex items-center gap-1.5 mt-0.5">
-																<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
-																<span className="text-xs font-mono uppercase tracking-widest text-[var(--accent-gold-text)]">Active</span>
+															<span className="mt-0.5 inline-flex items-center text-xs font-medium text-[var(--accent-gold-text)]">
+																Active
 															</span>
 														)}
 													</div>
-													<div className="flex-shrink-0 text-right">
-														<p className="text-xs text-black/60 font-mono">
+													<div className="w-full pl-[52px] sm:w-auto sm:pl-0 sm:text-right">
+														<p className="text-xs tabular-nums text-[var(--text-secondary)]">
 															{formatDisplayDate(milestone.timestamp) || (milestone.state === 'pending' ? 'Pending' : 'Updated')}
 														</p>
 													</div>
 												</div>
-												<p className="text-sm text-black/60 font-medium pl-14">{milestone.description}</p>
+												<p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:pl-[52px]">{milestone.description}</p>
 												{isCurrent && trackingDetails.currentLocation && (
-													<p className="text-sm text-[#D4AF37] font-bold pl-14 inline-flex items-center gap-1.5">
+													<p className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-gold-text)] sm:pl-[52px]">
 														<MapPin className="w-4 h-4" />
 														{trackingDetails.currentLocation}
 													</p>
 												)}
 											</div>
-										</motion.div>
+										</li>
 									);
 								})}
-							</div>
-						</motion.div>
+							</ol>
+						</section>
 
 						{/* CTA strip */}
-						<motion.div
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.5, delay: 0.3 }}
-							className="relative rounded-[2rem] border border-black/[0.05] bg-gray-900 p-8 sm:p-10 overflow-hidden text-white"
-						>
-							<div className="pointer-events-none absolute inset-0 bg-[url('/grid.svg')] bg-[length:40px_40px] opacity-[0.04]" />
-							<div className="pointer-events-none absolute top-0 right-0 h-64 w-64 rounded-full bg-[#D4AF37]/10 blur-[80px]" />
-							<div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+						<div className="border-t border-[var(--border)] pt-6">
+							<div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
 								<div>
-									<div className="inline-flex items-center gap-3 mb-3">
-										<span className="h-px w-6 bg-[#D4AF37]" />
-										<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Questions?</span>
-									</div>
-									<h3 className="text-xl font-extrabold tracking-tight">Need help with your shipment?</h3>
-									<p className="text-white/60 text-sm font-medium mt-1">Our team is available to assist you at every step.</p>
+									<h2 className="text-base font-semibold">Need help with your shipment?</h2>
+									<p className="mt-1 text-sm text-[var(--text-secondary)]">Our team is available to assist you at every step.</p>
 								</div>
 								<a
 									href="mailto:support@ampratorsys.com"
-									className="group relative inline-flex h-12 items-center justify-center gap-3 overflow-hidden rounded-full bg-white px-7 font-bold text-gray-900 transition-all duration-500 hover:shadow-[0_8px_30px_rgba(255,255,255,0.2)] flex-shrink-0"
+									className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--panel)] px-5 text-sm font-medium transition-colors hover:border-[var(--accent-gold)]"
 								>
-									<div className="absolute inset-0 translate-y-full bg-[#D4AF37] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0" />
-									<span className="relative z-10 transition-colors duration-500 group-hover:text-gray-900">Contact us</span>
-									<ArrowRight className="relative z-10 w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
+									Contact us
+									<ArrowRight className="h-4 w-4" aria-hidden="true" />
 								</a>
 							</div>
-						</motion.div>
+						</div>
 					</div>
 				)}
 			</div>
 
-			<Footer />
+			<Footer compact />
 
 			<BarcodeScannerModal
 				open={scannerOpen}
@@ -610,6 +425,7 @@ function TrackingPageInner() {
 				description="Align vehicle VIN barcode, thermal yard sticker, or container QR code within the frame"
 			/>
 		</div>
+		</MotionConfig>
 	);
 }
 

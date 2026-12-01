@@ -26,7 +26,7 @@ const navItems: NavItemDef[] = [
   { icon: Menu, label: 'Menu', href: '#menu', isMenuToggle: true },
 ];
 
-export function BottomNavigation({ onMenuClick }: { onMenuClick?: () => void }) {
+export function BottomNavigation({ onMenuClick, menuOpen = false }: { onMenuClick?: () => void; menuOpen?: boolean }) {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const [overdueInvoices, setOverdueInvoices] = useState(0);
@@ -75,7 +75,7 @@ export function BottomNavigation({ onMenuClick }: { onMenuClick?: () => void }) 
         WebkitBackdropFilter: 'blur(20px)',
         background: 'rgba(var(--panel-rgb), 0.94)',
         borderTop: '1px solid rgba(var(--accent-gold-rgb), 0.25)',
-        boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.08)',
+        boxShadow: '0 -4px 20px rgba(var(--text-primary-rgb), 0.08)',
       }}
       aria-label="Mobile navigation"
     >
@@ -101,6 +101,8 @@ export function BottomNavigation({ onMenuClick }: { onMenuClick?: () => void }) 
                     : '!text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
                 )}
                 aria-label={overdueInvoices > 0 ? `Open navigation menu, ${overdueInvoices} overdue invoices` : 'Open navigation menu'}
+                aria-expanded={menuOpen}
+                aria-controls="dashboard-mobile-navigation"
               >
                 {isActive && (
                   <div
@@ -147,6 +149,7 @@ export function BottomNavigation({ onMenuClick }: { onMenuClick?: () => void }) 
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'relative flex flex-1 flex-col items-center justify-center h-full min-w-0 px-1 py-1 transition-all duration-150 active:scale-95 touch-target',
                 isActive

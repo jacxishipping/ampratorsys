@@ -2,36 +2,34 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Command } from 'cmdk';
-import { 
-  Search, 
-  FileText, 
-  Package, 
-  Ship, 
-  Users, 
-  Settings, 
-  Home, 
-  TrendingUp, 
-  Car, 
-  Compass, 
-  CreditCard, 
-  Truck, 
-  PlusCircle, 
+import { Command, defaultFilter } from 'cmdk';
+import { Description, Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
+import {
+  Search,
+  FileText,
+  Package,
+  Ship,
+  Users,
+  Settings,
+  Home,
+  TrendingUp,
+  Car,
+  Compass,
+  CreditCard,
+  Truck,
+  PlusCircle,
   Clock,
   Landmark,
   BookOpen,
-  QrCode,
   Calendar,
   Layers,
-  Sparkles,
   Sun,
   Moon,
   Maximize2,
   Minimize2,
-  Download,
   FileSpreadsheet,
+  X,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { StatusBadge } from '@/components/design-system';
 import { setGlobalTheme, setGlobalDensity } from '@/hooks/useTheme';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
@@ -65,50 +63,48 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const [shipmentHits, setShipmentHits] = useState<ShipmentSearchHit[]>([]);
   const [containerHits, setContainerHits] = useState<ContainerSearchHit[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const isActionFilter = search.trimStart().startsWith('>');
 
   // Live multi-entity lookup (Shipments & Containers)
   useEffect(() => {
-    if (!open) return;
-    const term = search.trim().replace(/^>\s*/, '');
-    if (term.length < 2) {
-      setShipmentHits([]);
-      setContainerHits([]);
+    const term = search.trim();
+    setShipmentHits([]);
+    setContainerHits([]);
+    setSearchError(false);
+    if (!open || isActionFilter || term.length < 2) {
+      setSearching(false);
       return;
     }
 
     let cancelled = false;
+    const controller = new AbortController();
     setSearching(true);
     const timer = setTimeout(async () => {
-      try {
-        const [shipmentRes, containerRes] = await Promise.all([
-          fetch(`/api/shipments?search=${encodeURIComponent(term)}&limit=5&page=1`).catch(() => null),
-          fetch(`/api/containers?search=${encodeURIComponent(term)}&limit=5&page=1`).catch(() => null),
-        ]);
-
-        if (shipmentRes && shipmentRes.ok) {
-          const data = await shipmentRes.json();
-          if (!cancelled) setShipmentHits((data.shipments || []).slice(0, 5));
-        }
-
-        if (containerRes && containerRes.ok) {
-          const data = await containerRes.json();
-          if (!cancelled) setContainerHits((data.containers || []).slice(0, 5));
-        }
-      } catch {
-        if (!cancelled) {
-          setShipmentHits([]);
-          setContainerHits([]);
-        }
-      } finally {
-        if (!cancelled) setSearching(false);
+      async function lookup<T>(url: string, key: string): Promise<T[]> {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error('Search unavailable');
+        const data = await response.json();
+        return Array.isArray(data[key]) ? data[key].slice(0, 5) : [];
       }
+
+      const [shipments, containers] = await Promise.allSettled([
+        lookup<ShipmentSearchHit>(`/api/shipments?search=${encodeURIComponent(term)}&limit=5&page=1`, 'shipments'),
+        lookup<ContainerSearchHit>(`/api/containers?search=${encodeURIComponent(term)}&limit=5&page=1`, 'containers'),
+      ]);
+      if (cancelled) return;
+      setShipmentHits(shipments.status === 'fulfilled' ? shipments.value : []);
+      setContainerHits(containers.status === 'fulfilled' ? containers.value : []);
+      setSearchError(shipments.status === 'rejected' || containers.status === 'rejected');
+      setSearching(false);
     }, 200);
 
     return () => {
       cancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
-  }, [search, open]);
+  }, [search, open, isActionFilter]);
 
   useEffect(() => {
     if (!open) {
@@ -147,54 +143,43 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     [onOpenChange]
   );
 
-  const isActionFilter = search.startsWith('>');
-
   return (
-    <>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity"
-          onClick={() => onOpenChange(false)}
-        />
-      )}
-
-      <Command.Dialog
-        open={open}
-        onOpenChange={onOpenChange}
-        label="Global Command Menu"
-        className={cn(
-          'fixed top-[15%] left-1/2 z-50 w-full max-w-2xl -translate-x-1/2',
-          'bg-[var(--panel)] border border-[var(--border)] rounded-xl shadow-2xl',
-          'overflow-hidden text-[var(--text-primary)]'
-        )}
-      >
-        <div className="flex items-center border-b border-[var(--border)] px-4 bg-[var(--background)]">
-          <Search className="w-5 h-5 text-[var(--accent-gold)] mr-3" />
+    <Dialog open={open} onClose={() => onOpenChange(false)} className="fixed inset-0 z-[1100]">
+      <DialogBackdrop className="fixed inset-0 bg-black/40" />
+      <div className="fixed inset-0 flex items-start justify-center overflow-y-auto p-3 pt-[8dvh] sm:pt-[12dvh]">
+        <DialogPanel className="flex max-h-[84dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] shadow-2xl sm:max-h-[76dvh]">
+          <DialogTitle className="sr-only">Global Command Menu</DialogTitle>
+          <Description className="sr-only">Search shipments by VIN, find containers, or type &gt; to run an action. Use the arrow keys to navigate and Enter to select.</Description>
+          <Command
+            label="Search shipments, containers and commands"
+            filter={(value, query, keywords) => value.startsWith('shipment:') || value.startsWith('container:')
+              ? 1
+              : defaultFilter(value, query.trim().replace(/^>\s*/, ''), keywords)}
+            className="flex min-h-0 flex-col [&_[cmdk-item]]:min-h-11 [&_[cmdk-item]>svg]:shrink-0 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-[var(--text-secondary)]"
+          >
+        <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border)] px-3 bg-[var(--background)] sm:px-4">
+          <Search className="h-5 w-5 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
           <Command.Input
+            data-autofocus
             value={search}
             onValueChange={setSearch}
-            placeholder="Search VIN, container #, or type '>' for actions..."
-            className="w-full bg-transparent py-3.5 text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none"
+            placeholder="Search VIN, container or action…"
+            className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none"
           />
-          <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs text-[var(--text-secondary)] bg-[var(--panel)] border border-[var(--border)] rounded shadow-xs">
-            ESC
-          </kbd>
+          <button type="button" onClick={() => onOpenChange(false)} aria-label="Close search" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--panel)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent-gold)]">
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
 
-        <Command.List className="max-h-[420px] overflow-y-auto p-2">
-          <Command.Empty className="py-8 text-center text-sm text-[var(--text-secondary)]">
-            {searching ? (
-              <span className="flex items-center justify-center gap-2">
-                <Clock className="w-4 h-4 animate-spin text-[var(--accent-gold)]" />
-                Searching entities...
-              </span>
-            ) : (
-              'No matching records or actions found.'
-            )}
-          </Command.Empty>
+        <div role="status" aria-live="polite" aria-atomic="true" className="shrink-0 text-sm text-[var(--text-secondary)]">
+          {searching && <p className="flex items-center gap-2 px-4 py-3"><Clock className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" />Searching shipments and containers…</p>}
+          {searchError && <p className="px-4 py-3">Some records couldn’t load. Try your search again, or open Shipments or Containers from navigation.</p>}
+        </div>
+        <Command.List label="Search results and actions" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+          {!searching && !searchError && <Command.Empty className="px-4 py-8 text-center text-sm text-[var(--text-secondary)]">No matching records or actions found. Try a different VIN, container number or action.</Command.Empty>}
 
           {/* Quick Actions (Always visible or when > typed) */}
-          <Command.Group heading="Quick Actions" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+          <Command.Group heading="Quick Actions" className="px-2 py-1.5">
             <Command.Item
               onSelect={() => runCommand(() => openUniversalShipmentExport())}
               className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
@@ -202,7 +187,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Export Shipments (Excel / CSV)</span>
-                <span className="text-[10px] uppercase font-bold text-emerald-500">Universal Export</span>
+                <span className="hidden text-xs font-medium text-[var(--text-secondary)] sm:inline">Universal Export</span>
               </div>
             </Command.Item>
 
@@ -253,7 +238,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               <Layers className="w-4 h-4 text-amber-500" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Drag & Drop Operations Board</span>
-                <span className="text-[10px] uppercase font-bold text-[var(--accent-gold)]">Dispatch</span>
+                <span className="hidden text-xs font-medium text-[var(--accent-gold-text)] sm:inline">Dispatch</span>
               </div>
             </Command.Item>
 
@@ -317,10 +302,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           {/* Container Search Hits */}
           {containerHits.length > 0 && !isActionFilter && (
             <>
-              <Command.Group heading="Containers" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <Command.Group heading="Containers" className="px-2 py-1.5">
                 {containerHits.map((container) => (
                   <Command.Item
                     key={container.id}
+                    value={`container:${container.id}`}
                     onSelect={() => runCommand(() => router.push(`/dashboard/containers/${container.id}`))}
                     className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
                   >
@@ -346,10 +332,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           {/* Shipment Search Hits */}
           {shipmentHits.length > 0 && !isActionFilter && (
             <>
-              <Command.Group heading="Shipments & Cargo" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <Command.Group heading="Shipments & Cargo" className="px-2 py-1.5">
                 {shipmentHits.map((hit) => (
                   <Command.Item
                     key={hit.id}
+                    value={`shipment:${hit.id}`}
                     onSelect={() => runCommand(() => router.push(`/dashboard/shipments/${hit.id}`))}
                     className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
                   >
@@ -373,7 +360,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
           {/* Core Navigation */}
           {!isActionFilter && (
-            <Command.Group heading="Navigation" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+            <Command.Group heading="Navigation" className="px-2 py-1.5">
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard'))}
                 className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
@@ -465,11 +452,13 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           )}
         </Command.List>
 
-        <div className="border-t border-[var(--border)] px-4 py-2.5 text-xs text-[var(--text-secondary)] bg-[var(--background)] flex items-center justify-between">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--border)] bg-[var(--background)] px-4 py-3 text-xs text-[var(--text-secondary)]">
           <span>Type <kbd className="px-1.5 py-0.5 bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)] rounded shadow-2xs font-mono">&gt;</kbd> for actions</span>
           <span>↑↓ Navigate · ↵ Select · ESC Close</span>
         </div>
-      </Command.Dialog>
-    </>
+          </Command>
+        </DialogPanel>
+      </div>
+    </Dialog>
   );
 }

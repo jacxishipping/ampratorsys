@@ -27,6 +27,7 @@ export interface ButtonProps
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
+  loadingLabel?: string;
   icon?: ReactNode;
   iconPosition?: 'start' | 'end';
   fullWidth?: boolean;
@@ -55,9 +56,9 @@ const toneClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   secondary:
     '!bg-[var(--panel)] !text-[var(--text-primary)] !border !border-[var(--border)] hover:!bg-[var(--background)] hover:!border-[var(--accent-gold)] disabled:!opacity-50',
   outline:
-    '!bg-transparent !text-[var(--text-primary)] !border !border-[var(--border)] hover:!bg-black/[0.04] hover:!border-[var(--accent-gold)] disabled:!opacity-50',
+    '!bg-transparent !text-[var(--text-primary)] !border !border-[var(--border)] hover:!bg-[rgba(var(--text-primary-rgb),0.04)] hover:!border-[var(--accent-gold)] disabled:!opacity-50',
   ghost:
-    '!bg-transparent !text-[var(--text-secondary)] !border-transparent hover:!bg-black/[0.04] hover:!text-[var(--text-primary)] disabled:!opacity-50',
+    '!bg-transparent !text-[var(--text-secondary)] !border-transparent hover:!bg-[rgba(var(--text-primary-rgb),0.04)] hover:!text-[var(--text-primary)] disabled:!opacity-50',
   danger:
     '!bg-[var(--error)] !text-white !border-transparent hover:!opacity-90 disabled:!bg-[rgba(var(--error-rgb),0.5)] disabled:!text-[rgba(255,255,255,0.7)]',
 };
@@ -66,6 +67,7 @@ export default function Button({
   variant = 'primary',
   size = 'md',
   loading = false,
+  loadingLabel,
   icon,
   iconPosition = 'start',
   fullWidth = false,
@@ -105,7 +107,7 @@ export default function Button({
         : 'text';
 
   const classes = [
-    'ds-button inline-flex items-center justify-center gap-2 font-semibold shadow-none transition-all duration-200',
+    'ds-button inline-flex items-center justify-center gap-2 font-semibold shadow-none transition-colors duration-200 focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-[var(--accent-gold-text)] motion-reduce:!transition-none motion-reduce:!transform-none',
     isCompact ? '!rounded-[6px]' : '!rounded-[8px]',
     toneClasses[variant],
     sizeClasses,
@@ -131,15 +133,32 @@ export default function Button({
   // `sx` bridge: flat keys become inline styles (see prop docs).
   const sxStyle = sxToStyle(sx as unknown as SxStyle | undefined);
   const mergedStyle = { fontFamily: 'inherit', ...sxStyle, ...style };
+  const isDisabled = Boolean(disabled || loading);
+  // Keep accessible names, descriptions and test hooks on every rendered element.
+  const elementProps = Object.fromEntries(
+    Object.entries(buttonProps).filter(([key]) =>
+      key.startsWith('aria-') || key.startsWith('data-') ||
+      ['id', 'title', 'role', 'tabIndex'].includes(key),
+    ),
+  );
 
   if (isLink && href) {
     return (
       <Link
+        {...elementProps}
         href={href}
         target={target}
         rel={rel}
-        onClick={onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}
-        aria-disabled={disabled || loading ? true : undefined}
+        onClick={(event) => {
+          if (isDisabled) {
+            event.preventDefault();
+            return;
+          }
+          onClick?.(event);
+        }}
+        aria-disabled={isDisabled || undefined}
+        aria-busy={loading || buttonProps['aria-busy']}
+        tabIndex={isDisabled ? -1 : buttonProps.tabIndex}
         className={classes}
         style={mergedStyle}
       >
@@ -151,6 +170,7 @@ export default function Button({
   if (component === 'span') {
     return (
       <span
+        {...elementProps}
         onClick={onClick as unknown as React.MouseEventHandler<HTMLSpanElement>}
         className={classes}
         style={mergedStyle}
@@ -160,44 +180,22 @@ export default function Button({
     );
   }
 
-  const {
-    type = 'button',
-    title,
-    id,
-    name,
-    value,
-    form,
-    tabIndex,
-    autoFocus,
-    'aria-label': ariaLabel,
-    'aria-expanded': ariaExpanded,
-    'aria-controls': ariaControls,
-    'aria-haspopup': ariaHasPopup,
-  } = buttonProps;
-
   return (
     <JXButton
-      type={type}
+      {...buttonProps}
+      type={buttonProps.type ?? 'button'}
       variant={jxVariant}
       size={size}
       spring
+      halo={false}
       loading={loading}
-      disabled={disabled || loading}
+      loadingLabel={loadingLabel}
+      disabled={isDisabled}
+      aria-busy={loading || buttonProps['aria-busy']}
       fullWidth={fullWidth}
       startIcon={!loading && icon && iconPosition === 'start' ? icon : undefined}
       endIcon={!loading && icon && iconPosition === 'end' ? icon : undefined}
       onClick={onClick as unknown as React.MouseEventHandler<HTMLButtonElement>}
-      title={title}
-      id={id}
-      name={name}
-      value={value}
-      form={form}
-      tabIndex={tabIndex}
-      autoFocus={autoFocus}
-      aria-label={ariaLabel}
-      aria-expanded={ariaExpanded}
-      aria-controls={ariaControls}
-      aria-haspopup={ariaHasPopup}
       style={mergedStyle}
       className={classes}
     >

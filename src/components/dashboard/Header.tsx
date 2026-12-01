@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
+import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { JXBox, JXDivider, JXAvatar } from "@jacxishippingorg/jx-ui-react";
@@ -29,6 +30,7 @@ import { openUniversalShipmentExport } from "@/components/shipments/UniversalShi
 
 interface HeaderProps {
   onMenuClick?: () => void;
+  mobileMenuOpen?: boolean;
   pageTitle?: string;
 }
 
@@ -65,57 +67,21 @@ const quickActionDefinitions = [
   },
 ] satisfies QuickAction[];
 
-/**
- * Header popover menu (replaces MUI Menu/MenuItem).
- *
- * JXMenu is a static menu container with no anchor/popover behaviour
- * (no open/anchorEl/onClose), so the anchored popover is rebuilt here:
- * an absolutely-positioned panel under the trigger, closed by outside
- * click or Escape, with focus returned to the trigger. Menu items are
- * plain buttons/links with the same gold-hover styling as before.
- */
 function HeaderMenu({
-  open,
-  onClose,
   triggerLabel,
   children,
 }: {
-  open: boolean;
-  onClose: () => void;
   triggerLabel: string;
   children: React.ReactNode;
 }) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleDown = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        onClose();
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("mousedown", handleDown);
-    window.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleDown);
-      window.removeEventListener("keydown", handleKey);
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   return (
-    <div
-      ref={panelRef}
-      role="menu"
+    <MenuItems
+      anchor="bottom end"
       aria-label={triggerLabel}
-      className="absolute right-0 top-full z-[1050] mt-1.5 min-w-[200px] rounded-lg border border-[var(--border)] bg-[var(--panel)] shadow-[0_8px_32px_rgba(var(--text-primary-rgb),0.12)] backdrop-blur-[10px]"
+      className="z-[1050] min-w-[200px] max-w-[calc(100vw-24px)] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--panel)] py-1 text-[var(--text-primary)] shadow-[0_8px_32px_rgba(var(--text-primary-rgb),0.12)] [--anchor-gap:6px] [--anchor-padding:12px] focus-visible:outline-2 focus-visible:outline-[var(--accent-gold)]"
     >
       {children}
-    </div>
+    </MenuItems>
   );
 }
 
@@ -131,30 +97,28 @@ function HeaderMenuItem({
   className?: string;
 }) {
   return (
-    <button
+    <MenuItem
+      as="button"
       type="button"
-      role="menuitem"
       onClick={onClick}
       className={[
-        "flex w-full items-center px-4 py-2.5 text-left text-[0.875rem] transition-colors",
+        "flex min-h-11 w-full items-center px-4 py-2.5 text-left text-[0.875rem] transition-colors data-focus:bg-[rgba(var(--border-rgb),0.4)]",
         danger
-          ? "text-[var(--error)] hover:bg-[rgba(var(--error-rgb),0.1)]"
+          ? "text-[var(--error-dark)] hover:bg-[rgba(var(--error-rgb),0.1)]"
           : "text-[var(--text-primary)] hover:bg-[rgba(var(--border-rgb),0.4)]",
         className,
       ].filter(Boolean).join(" ")}
     >
       {children}
-    </button>
+    </MenuItem>
   );
 }
 
-export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
+export default function Header({ onMenuClick, mobileMenuOpen = false, pageTitle }: HeaderProps) {
   const { density } = useTheme();
   const isCompact = density === "compact";
   const { data: session } = useSession();
   const router = useRouter();
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [quickActionMenuOpen, setQuickActionMenuOpen] = useState(false);
   const userRole = session?.user?.role;
   const quickActions = useMemo(
     () =>
@@ -168,32 +132,11 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
     [userRole],
   );
 
-  const handleProfileMenuOpen = () => {
-    setProfileMenuOpen((prev) => !prev);
-  };
-
-  const handleMenuClose = () => {
-    setProfileMenuOpen(false);
-  };
-
-  const handleQuickActionOpen = () => {
-    if (quickActions.length === 0) {
-      return;
-    }
-    setQuickActionMenuOpen((prev) => !prev);
-  };
-
-  const handleQuickActionClose = () => {
-    setQuickActionMenuOpen(false);
-  };
-
   const handleQuickActionClick = (href: string) => {
-    handleQuickActionClose();
     router.push(href);
   };
 
   const handleSignOut = async () => {
-    handleMenuClose();
     await signOut({ redirect: false });
     router.replace("/");
     router.refresh();
@@ -216,7 +159,9 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
           type="button"
           variant="outline"
           tone="primary"
-          aria-label="Open mobile menu"
+          aria-label={mobileMenuOpen ? 'Close mobile menu' : 'Open mobile menu'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="dashboard-mobile-navigation"
           onClick={onMenuClick}
           style={{ fontFamily: "inherit" }}
           className="mr-2 flex md:hidden !h-11 !w-11 !min-h-11 !min-w-11 items-center justify-center !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-primary)] transition-colors duration-200 hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
@@ -274,33 +219,27 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                 style={{ fontFamily: "inherit" }}
                 className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] transition-colors duration-200 hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
                 aria-label="Search"
+                aria-haspopup="dialog"
               >
                 <SearchIcon className="h-[22px] w-[22px]" />
               </JacxiButton>
             </span>
           </Tooltip>
           {quickActions.length > 0 && (
-            <span className="relative mr-0.5 inline-flex">
+            <Menu as="div" className="relative mr-0.5 inline-flex">
               <Tooltip title="Quick Actions">
                 <span className="inline-flex">
-                  <JacxiButton
+                  <MenuButton
                     type="button"
-                    variant="outline"
-                    tone="primary"
-                    onClick={handleQuickActionOpen}
                     aria-label="Quick Actions"
-                    aria-expanded={quickActionMenuOpen}
-                    aria-haspopup="menu"
                     style={{ fontFamily: "inherit" }}
-                    className="!h-11 !w-11 !min-h-11 !min-w-11 md:!h-9 md:!w-9 md:!min-h-9 md:!min-w-9 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] transition-colors duration-200 hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
+                    className="inline-flex items-center justify-center !h-11 !w-11 !min-h-11 !min-w-11 md:!h-9 md:!w-9 md:!min-h-9 md:!min-w-9 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] transition-colors duration-200 hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
                   >
                     <AddIcon className="h-[22px] w-[22px]" />
-                  </JacxiButton>
+                  </MenuButton>
                 </span>
               </Tooltip>
               <HeaderMenu
-                open={quickActionMenuOpen}
-                onClose={handleQuickActionClose}
                 triggerLabel="Quick Actions"
               >
                 <JXBox padding="none" border={false} className="px-4 py-3 pb-2 !rounded-none !bg-transparent" style={{ fontFamily: "inherit" }}>
@@ -322,7 +261,6 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                 <JXDivider className="!my-1 !border-[var(--border)]" />
                 <HeaderMenuItem
                   onClick={() => {
-                    handleQuickActionClose();
                     openUniversalShipmentExport();
                   }}
                 >
@@ -335,7 +273,7 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                   </span>
                 </HeaderMenuItem>
               </HeaderMenu>
-            </span>
+            </Menu>
           )}
 
           {/* Quick Universal Export — desktop/tablet only; available in account menu on mobile */}
@@ -390,7 +328,7 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                   }
                 }}
                 style={{ fontFamily: "inherit" }}
-                className="!h-9 !w-9 !min-h-9 !min-w-9 !rounded-lg !border-0 !bg-amber-500/10 !p-1.5 !text-amber-400 transition-colors duration-200 hover:!bg-amber-500/20 hover:!text-amber-300 focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
+                className="!h-11 !w-11 !min-h-11 !min-w-11 md:!h-9 md:!w-9 md:!min-h-9 md:!min-w-9 !rounded-lg !border-0 !bg-[rgba(var(--accent-gold-rgb),0.1)] !p-1.5 !text-[var(--accent-gold-text)] transition-colors duration-200 hover:!bg-[rgba(var(--accent-gold-rgb),0.18)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
                 aria-label="Admin Copilot"
               >
                 <Sparkles className="h-5 w-5" />
@@ -403,34 +341,20 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
 
           {/* Settings — desktop/tablet; linked from account menu on mobile */}
           <Tooltip title="Settings">
-            <Link href="/dashboard/settings" style={{ textDecoration: "none" }} className="hidden md:inline-flex">
-              <JacxiButton
-                type="button"
-                variant="outline"
-                tone="primary"
-                aria-label="Settings"
-                style={{ fontFamily: "inherit" }}
-                className="!h-9 !w-9 !min-h-9 !min-w-9 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] transition-colors duration-200 hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
-              >
-                <Settings className="h-5 w-5" />
-              </JacxiButton>
+            <Link href="/dashboard/settings" aria-label="Settings" className="hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] md:inline-flex">
+              <Settings className="h-5 w-5" aria-hidden="true" />
             </Link>
           </Tooltip>
 
           {/* Profile Menu */}
-          <span className="relative ml-1 inline-flex">
+          <Menu as="div" className="relative ml-1 inline-flex">
             <Tooltip title="Account">
               <span className="inline-flex">
-                <JacxiButton
+                <MenuButton
                   type="button"
-                  variant="outline"
-                  tone="primary"
-                  onClick={handleProfileMenuOpen}
                   aria-label="Account profile"
-                  aria-expanded={profileMenuOpen}
-                  aria-haspopup="menu"
                   style={{ fontFamily: "inherit" }}
-                  className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-full !border-0 !bg-transparent !p-1 transition-colors duration-200 focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
+                  className="inline-flex items-center justify-center !h-11 !w-11 !min-h-11 !min-w-11 !rounded-full !border-0 !bg-transparent !p-1 transition-colors duration-200 focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
                 >
                   <JXAvatar
                     name={session?.user?.name || "User"}
@@ -440,20 +364,18 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                     gradientClass="from-[var(--jx-accent-500)] to-[var(--jx-accent-700)]"
                     className="!h-[30px] !w-[30px] !text-[0.875rem]"
                   />
-                </JacxiButton>
+                </MenuButton>
               </span>
             </Tooltip>
             <HeaderMenu
-              open={profileMenuOpen}
-              onClose={handleMenuClose}
               triggerLabel="Account"
             >
               {/* User Info */}
               <JXBox padding="none" border={false} className="px-4 py-3 !rounded-none !bg-transparent" style={{ fontFamily: "inherit" }}>
-                <p className="mb-1 text-[0.875rem] font-semibold text-[var(--text-primary)]">
+                <p className="mb-1 break-words text-[0.875rem] font-semibold text-[var(--text-primary)]">
                   {session?.user?.name || "User"}
                 </p>
-                <p className="text-[0.75rem] text-[var(--text-secondary)]">
+                <p className="break-all text-[0.75rem] text-[var(--text-secondary)]">
                   {session?.user?.email}
                 </p>
                 <p className="mt-2 text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]">
@@ -464,24 +386,19 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
               <JXDivider className="!border-[var(--border)]" />
 
               {/* Menu Items */}
-              <Link href="/dashboard/profile" style={{ textDecoration: "none" }} onClick={handleMenuClose}>
-                <span className="flex w-full items-center px-4 py-2.5 text-left text-[0.875rem] text-[var(--text-primary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)]">
+              <MenuItem as={Link} href="/dashboard/profile" className="flex min-h-11 w-full items-center px-4 py-2.5 text-left text-[0.875rem] text-[var(--text-primary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)] data-focus:bg-[rgba(var(--border-rgb),0.4)]">
                   <User className="mr-3 h-5 w-5" />
                   Profile
-                </span>
-              </Link>
+              </MenuItem>
 
-              <Link href="/dashboard/settings" style={{ textDecoration: "none" }} onClick={handleMenuClose}>
-                <span className="flex w-full items-center px-4 py-2.5 text-left text-[0.875rem] text-[var(--text-primary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)]">
+              <MenuItem as={Link} href="/dashboard/settings" className="flex min-h-11 w-full items-center px-4 py-2.5 text-left text-[0.875rem] text-[var(--text-primary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)] data-focus:bg-[rgba(var(--border-rgb),0.4)]">
                   <Settings className="mr-3 h-5 w-5" />
                   Settings
-                </span>
-              </Link>
+              </MenuItem>
 
               <HeaderMenuItem
                 onClick={() => {
-                  handleMenuClose();
-                  openUniversalShipmentExport();
+                    openUniversalShipmentExport();
                 }}
                 className="md:hidden"
               >
@@ -491,8 +408,7 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
 
               <HeaderMenuItem
                 onClick={() => {
-                  handleMenuClose();
-                  toggleKeyboardShortcuts();
+                    toggleKeyboardShortcuts();
                 }}
                 className="md:hidden"
               >
@@ -507,7 +423,7 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                 Sign Out
               </HeaderMenuItem>
             </HeaderMenu>
-          </span>
+          </Menu>
         </JXBox>
       </div>
     </header>

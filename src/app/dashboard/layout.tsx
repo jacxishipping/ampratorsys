@@ -6,7 +6,6 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Header from '@/components/dashboard/Header';
 import { BottomNavigation } from '@/components/mobile/BottomNavigation';
-import { KeyboardShortcutHelp } from '@/components/design-system';
 import { SessionProvider } from '@/components/providers/SessionProvider';
 import { JXBox } from '@jacxishippingorg/jx-ui-react';
 
@@ -28,6 +27,13 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const breakpoint = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => { if (breakpoint.matches) setMobileOpen(false); };
+    breakpoint.addEventListener('change', closeOnDesktop);
+    return () => breakpoint.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   // Support mobile menu drawer events (e.g. from mobile bottom navigation)
   useEffect(() => {
@@ -58,11 +64,11 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     <JXBox
       padding="none"
       border={false}
-      className="dashboard-surface-root flex h-[100vh] flex-col overflow-hidden bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-200 !rounded-none"
+      className="dashboard-surface-root flex h-dvh flex-col overflow-hidden bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-200 !rounded-none"
       style={{ fontFamily: 'var(--font-inter)' }}
     >
       {/* Header */}
-      <Header onMenuClick={() => setMobileOpen(!mobileOpen)} />
+      <Header onMenuClick={() => setMobileOpen(!mobileOpen)} mobileMenuOpen={mobileOpen} />
 
       {/* Content Area with Sidebar */}
       <JXBox
@@ -85,7 +91,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       </JXBox>
 
       {/* Mobile Bottom Navigation */}
-      <BottomNavigation />
+      <BottomNavigation menuOpen={mobileOpen} onMenuClick={() => setMobileOpen((open) => !open)} />
 
       {/* Multitasking Workspace Tray */}
       <WorkspaceTray />

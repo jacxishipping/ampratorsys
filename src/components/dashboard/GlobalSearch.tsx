@@ -26,7 +26,8 @@ export default function GlobalSearch() {
       onClick={handleOpen}
       aria-label="Search or run command"
       aria-keyshortcuts="Meta+K Control+K"
-      className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] shadow-sm transition-all cursor-pointer hover:text-[var(--text-primary)] hover:bg-[var(--background)] focus-visible:outline-none focus-visible:border-[var(--accent-gold)] focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)]"
+      aria-haspopup="dialog"
+      className="flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] shadow-sm transition-colors cursor-pointer hover:text-[var(--text-primary)] hover:bg-[var(--background)] focus-visible:outline-none focus-visible:border-[var(--accent-gold)] focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)]"
     >
       <Search className="h-4 w-4" />
       <span className="text-sm hidden lg:inline">Search...</span>

@@ -1,14 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { getPortalBrandIdentity } from '@/lib/partner-portal-branding';
 import { SiteMark } from '@/components/brand/SiteLogo';
 import { useSiteBranding } from '@/hooks/useSiteBranding';
+import { useHydrated } from '@/hooks/useHydrated';
 import { KeyRound as VpnKey, ArrowRight as ArrowForward, LogIn as LoginOutlined } from 'lucide-react';
-import { Alert } from '@/components/design-system';
+import { Alert, Button } from '@/components/design-system';
 
 type PortalLoginBranding = {
   id: string;
@@ -23,6 +24,11 @@ type SimpleLoginPageClientProps = {
 };
 
 export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientProps) {
+	const hydrated = useHydrated();
+	const loginCodeRef = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		if (hydrated && document.activeElement === document.body) loginCodeRef.current?.focus();
+	}, [hydrated]);
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const { branding } = useSiteBranding();
@@ -90,17 +96,14 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 	if (!portal) {
 		return (
 			<div
-				className="py-12 px-4 sm:py-20 sm:px-6 lg:px-8" style={{ minHeight: '100vh', backgroundColor: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+				className="flex min-h-svh items-center justify-center bg-[var(--background)] px-4 py-8 text-[var(--text-primary)] sm:py-12"
 			>
 				<motion.div
-					// Start visible so SSR HTML is never blank; animation only from a small offset
-					initial={{ opacity: 1, y: 20 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.6 }}
+					initial={false}
 					style={{ maxWidth: 448, width: '100%', position: 'relative', zIndex: 10 }}
 				>
 					<div
-						className="relative overflow-hidden rounded-[32px] border border-[rgba(var(--panel-rgb),0.9)] bg-[var(--panel)] p-8 shadow-[0_25px_60px_rgba(var(--text-primary-rgb),0.12)] sm:p-10"
+						className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 sm:p-8"
 						style={{ position: 'relative', overflow: 'hidden' }}
 					>
 						<div style={{ position: 'relative', zIndex: 1 }}>
@@ -112,12 +115,12 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 										<SiteMark size={72} />
 									)}
 								</div>
-								<h3
+								<h1
 									
 									className="text-[1.875rem] sm:text-4xl" style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}
 								>
 									Login with Code
-								</h3>
+								</h1>
 								<p
 									
 									style={{ color: 'var(--text-secondary)' }}
@@ -146,6 +149,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 										<VpnKey size={20} style={{ color: 'var(--text-secondary)' }} />
 									</span>
 									<input
+										ref={loginCodeRef}
 										id="loginCode"
 										type="password"
 										value={loginCode}
@@ -153,21 +157,28 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 										required
 										placeholder="Enter your 8-character code"
 										autoComplete="off"
-										autoFocus
-										className="w-full rounded-2xl border border-[rgba(var(--panel-rgb),0.9)] bg-[var(--background)] py-2 pl-10 pr-10 text-center text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] placeholder:tracking-normal placeholder:font-medium hover:border-[var(--panel)] focus:border-2 focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]"
+										name="loginCode"
+										maxLength={8}
+										aria-describedby="login-code-hint"
+										disabled={!hydrated || isLoading}
+										className="min-h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--panel)] py-3 pl-10 pr-4 text-base text-[var(--text-primary)] transition-colors placeholder:font-normal placeholder:tracking-normal placeholder:text-[var(--text-secondary)] hover:border-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] disabled:opacity-60"
 										style={{ letterSpacing: '0.28em', fontWeight: 600 }}
 									/>
 								</div>
+								<p id="login-code-hint" className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">{loginCode.length}/8 characters. Use the code shared by our team.</p>
 								</div>
 
-							<button
+							<Button
 								type="submit"
-								disabled={isLoading || loginCode.length !== 8}
-								className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-gold)] py-3 text-base font-semibold text-white transition-colors hover:bg-[var(--accent-gold)] hover:brightness-105 disabled:bg-[rgba(var(--accent-gold-rgb),0.5)] disabled:text-white/70"
+								disabled={!hydrated || isLoading || loginCode.length !== 8}
+								loading={isLoading}
+								loadingLabel="Signing in…"
+								size="lg"
+								fullWidth
+								className="!min-h-12 !rounded-xl"
 							>
 								{isLoading ? (
 									<span className="flex items-center gap-2">
-										<span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" style={{ color: '#FFFFFF' }} />
 										<span>Signing in...</span>
 									</span>
 								) : (
@@ -176,21 +187,16 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 										<ArrowForward className="h-5 w-5" />
 									</span>
 								)}
-							</button>
+							</Button>
 							</form>
 
 							<div style={{ textAlign: 'center', paddingTop: 16, marginTop: 16, borderTop: '1px solid var(--border)' }}>
 								<p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: 8 }}>
 									Prefer email and password?
 								</p>
-								<button
-									
-									type="button"
-									onClick={() => router.push('/auth/signin')}
-									style={{ background: 'none', border: 'none', color: 'var(--accent-gold)', fontWeight: 500, cursor: 'pointer', fontSize: '0.875rem', textDecoration: 'underline', transition: 'color 0.2s ease' }}
-								>
+								<Button href={staffLoginHref} variant="outline" fullWidth className="!min-h-11 !rounded-xl">
 									Back to Sign In
-								</button>
+								</Button>
 							</div>
 						</div>
 					</div>
@@ -261,6 +267,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 									<VpnKey size={24} style={{ color: brand.accentColor }} />
 								</span>
 								<input
+									ref={loginCodeRef}
 									id="loginCode"
 									type="password"
 									value={loginCode}
@@ -268,7 +275,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 									required
 									placeholder="Enter 8-character code"
 									autoComplete="off"
-									autoFocus
+									disabled={!hydrated || isLoading}
 									className="w-full rounded-[28px] border-2 border-[rgba(var(--portal-accent-rgb),0.2)] bg-[rgba(255,255,255,0.88)] py-4 pl-14 pr-14 text-center text-[1.5rem] font-bold text-[var(--text-primary)] outline-none transition-colors placeholder:text-[1rem] placeholder:font-normal placeholder:tracking-normal placeholder:opacity-70 hover:border-[var(--portal-accent)] focus:border-[3px] focus:border-[var(--portal-accent)]"
 									style={{ letterSpacing: '0.3em' }}
 								/>
@@ -280,7 +287,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 
 						<button
 							type="submit"
-							disabled={isLoading || loginCode.length !== 8}
+							disabled={!hydrated || isLoading || loginCode.length !== 8}
 							className="flex w-full items-center justify-center gap-2 rounded-[28px] bg-[linear-gradient(135deg,var(--portal-accent),rgba(var(--portal-accent-rgb),0.82))] py-4 text-lg font-extrabold text-white shadow-[0_18px_36px_rgba(var(--portal-accent-rgb),0.28)] transition-all hover:-translate-y-px hover:bg-[linear-gradient(135deg,var(--portal-accent),rgba(var(--portal-accent-rgb),0.88))] disabled:bg-[rgba(var(--portal-accent-rgb),0.45)] disabled:text-[rgba(255,255,255,0.88)]"
 							style={{ '--portal-accent': brand.accentColor, '--portal-accent-rgb': brand.accentRgb } as React.CSSProperties}
 						>

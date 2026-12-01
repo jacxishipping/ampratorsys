@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, X, Check, Package, Ship, FileText, AlertCircle, RefreshCw } from 'lucide-react';
+import { Bell, X, Check, AlertCircle, RefreshCw } from 'lucide-react';
 import Drawer from '@/components/design-system/Drawer';
 import { IconButton } from '@/components/design-system';
 import { JacxiButton } from '@/components/design-system/JacxiButton';
@@ -36,31 +36,34 @@ export function NotificationCenter() {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const fetchNotifications = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await fetch("/api/notifications");
-      if (response.ok) {
+  const fetchNotifications = useCallback(() =>
+    fetch('/api/notifications')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Unable to load notifications');
         const data = (await response.json()) as NotificationsResponse;
-        if (Array.isArray(data.data)) {
-          setNotifications(data.data);
-          setUnreadCount(
-            typeof data.unreadCount === "number"
-              ? data.unreadCount
-              : data.data.filter((notification) => !notification.read).length,
-          );
-        } else {
-          console.error("Invalid notification data:", data);
-        }
-      }
-    } catch (error) {
-      console.error("Failed to fetch notifications", error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        if (!Array.isArray(data.data)) throw new Error('Invalid notification response');
+        return data;
+      })
+      .then((data) => {
+        setNotifications(data.data);
+        setUnreadCount(
+          typeof data.unreadCount === 'number'
+            ? data.unreadCount
+            : data.data.filter((notification) => !notification.read).length,
+        );
+        setLoadError(null);
+      })
+      .catch(() => setLoadError('Unable to load notifications. Please try again.'))
+      .finally(() => setLoading(false)),
+  []);
+
+  const refreshNotifications = () => {
+    setLoading(true);
+    void fetchNotifications();
+  };
 
   useEffect(() => {
     fetchNotifications();
@@ -95,13 +98,15 @@ export function NotificationCenter() {
     setUnreadCount((prev) => Math.max(0, prev - 1));
 
     try {
-      await fetch("/api/notifications", {
+      const response = await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
-    } catch (error) {
-      // Revert on error? rarely needed for read status
+      if (!response.ok) throw new Error('Unable to mark notification as read');
+    } catch {
+      toast.error('Unable to mark notification as read. Please try again.');
+      void fetchNotifications();
     }
   };
 
@@ -110,14 +115,16 @@ export function NotificationCenter() {
     setUnreadCount(0);
 
     try {
-      await fetch("/api/notifications", {
+      const response = await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ markAll: true }),
       });
+      if (!response.ok) throw new Error('Unable to mark notifications as read');
       toast.success("All notifications marked as read");
-    } catch (error) {
+    } catch {
       toast.error("Failed to mark all as read");
+      void fetchNotifications();
     }
   };
 
@@ -128,24 +135,26 @@ export function NotificationCenter() {
     }
 
     try {
-      await fetch(`/api/notifications?id=${id}`, {
+      const response = await fetch(`/api/notifications?id=${id}`, {
         method: "DELETE",
       });
-    } catch (error) {
+      if (!response.ok) throw new Error('Unable to delete notification');
+    } catch {
       toast.error("Failed to delete notification");
+      void fetchNotifications();
     }
   };
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "SUCCESS":
-        return <Check className="w-4 h-4 text-green-500" />;
+        return <Check className="w-4 h-4 text-[var(--success-dark)]" aria-hidden="true" />;
       case "WARNING":
-        return <AlertCircle className="w-4 h-4 text-yellow-500" />;
+        return <AlertCircle className="w-4 h-4 text-[var(--warning-dark)]" aria-hidden="true" />;
       case "ERROR":
-        return <AlertCircle className="w-4 h-4 text-[var(--error)]" />;
+        return <AlertCircle className="w-4 h-4 text-[var(--error-dark)]" aria-hidden="true" />;
       default:
-        return <Bell className="w-4 h-4 text-[var(--accent-gold)]" />;
+        return <Bell className="w-4 h-4 text-[var(--accent-gold-text)]" aria-hidden="true" />;
     }
   };
 
@@ -177,14 +186,14 @@ export function NotificationCenter() {
   const getOriginStyles = (notification: Notification) => {
     if (notification.origin === "system") {
       return {
-        color: "#1D4ED8",
-        backgroundColor: "rgba(29, 78, 216, 0.10)",
-        borderColor: "rgba(29, 78, 216, 0.18)",
+        color: "var(--info-dark)",
+        backgroundColor: "rgba(var(--info-rgb), 0.10)",
+        borderColor: "rgba(var(--info-rgb), 0.18)",
       };
     }
 
     return {
-      color: "var(--accent-gold)",
+      color: "var(--accent-gold-text)",
       backgroundColor: "rgba(var(--accent-gold-rgb), 0.12)",
       borderColor: "rgba(var(--accent-gold-rgb), 0.2)",
     };
@@ -203,15 +212,17 @@ export function NotificationCenter() {
             variant="outline"
             tone="primary"
             onClick={() => setOpen(true)}
-            aria-label="Notifications"
+            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+            aria-haspopup="dialog"
+            aria-expanded={open}
             style={{ fontFamily: 'inherit' }}
-            className="!h-9 !w-9 !min-h-0 !min-w-0 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)] !shadow-none"
+            className="!h-11 !w-11 !min-h-11 !min-w-11 md:!h-9 md:!w-9 md:!min-h-9 md:!min-w-9 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)] !shadow-none"
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-5 h-5" aria-hidden="true" />
           </JacxiButton>
           {unreadCount > 0 && (
             <span
-              aria-label={`${unreadCount} unread notifications`}
+              aria-hidden="true"
               className="pointer-events-none absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--error)] px-1 text-[0.625rem] font-bold leading-none text-white"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
@@ -225,131 +236,100 @@ export function NotificationCenter() {
         open={open}
         onClose={() => setOpen(false)}
         size="sm"
-        title={
-          <span className="flex items-center gap-3">
-            <span>
-              <span className="block text-[1.125rem] font-bold leading-[1.3] text-[var(--text-primary)]">
-                Notifications
-              </span>
-              <span className="block text-[0.8125rem] leading-[1.4] text-[var(--text-secondary)]">
-                {unreadCount} unread
-              </span>
-            </span>
-            <span className="flex items-center gap-1">
-              <Tooltip title="Refresh">
-                <span className="inline-flex">
-                  <IconButton
-                    variant="ghost"
-                    onClick={fetchNotifications}
-                    ariaLabel="Refresh notifications"
-                    icon={<RefreshCw className="w-4 h-4" />}
-                    size="sm"
-                  />
-                </span>
-              </Tooltip>
-              {unreadCount > 0 && (
-                <button
-                  onClick={markAllAsRead}
-                  className="whitespace-nowrap text-xs text-[var(--accent-gold)] hover:underline"
-                >
-                  Mark all read
-                </button>
-              )}
-            </span>
-          </span>
-        }
+        title="Notifications"
+        description={loadError ? 'Updates unavailable' : loading ? 'Checking for updates…' : `${unreadCount} unread`}
+        contentSx={{ padding: 0 }}
       >
-
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2">
+          <button type="button" onClick={refreshNotifications} disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--background)] disabled:opacity-50">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
+            Refresh notifications
+          </button>
+          {unreadCount > 0 && (
+            <button type="button" onClick={markAllAsRead} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-[var(--accent-gold-text)] underline-offset-4 hover:underline">
+              Mark all read
+            </button>
+          )}
+        </div>
+        {loadError && (
+          <div role="alert" className="mx-4 my-3 rounded-xl border border-[rgba(var(--error-rgb),0.3)] bg-[rgba(var(--error-rgb),0.08)] p-4 text-sm text-[var(--error-dark)]">
+            <p>{loadError}</p>
+            <button type="button" onClick={refreshNotifications} disabled={loading} className="mt-2 inline-flex min-h-11 items-center rounded-lg px-2 font-semibold underline underline-offset-4 disabled:opacity-50">Try again</button>
+          </div>
+        )}
         {/* Notifications List */}
-        <div className="flex-1 overflow-auto">
+        <div className="min-h-0 flex-1" aria-busy={loading}>
           {loading ? (
-            <div className="flex items-center justify-center py-8">
-              <RefreshCw className="w-6 h-6 text-[var(--text-secondary)] animate-spin" />
+            <div role="status" className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-[var(--text-secondary)]">
+              <RefreshCw className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              Loading notifications…
             </div>
           ) : notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-3 py-8 text-center">
-              <Bell className="w-12 h-12 text-[var(--text-secondary)] opacity-50 mb-3" />
-              <p className="text-[0.875rem] text-[var(--text-secondary)]">
-                No notifications yet
-              </p>
+            !loadError && <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+              <Bell className="mb-3 h-8 w-8 text-[var(--text-secondary)]" aria-hidden="true" />
+              <p className="text-sm font-semibold text-[var(--text-primary)]">No notifications yet</p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">Shipment updates and messages from your team will appear here.</p>
             </div>
           ) : (
-            notifications.map((notification, index) => (
-              <div key={notification.id}>
-                <div
-                  className="cursor-pointer p-3 transition-colors hover:bg-[var(--background)]"
+            <ul className="divide-y divide-[var(--border)]">
+              {notifications.map((notification) => (
+                <li key={notification.id} className="relative">
+                  <button
+                  type="button"
+                  aria-labelledby={`notification-title-${notification.id}`}
+                  aria-describedby={`notification-description-${notification.id}`}
+                  className="flex min-h-11 w-full gap-3 p-4 pr-16 text-left transition-colors hover:bg-[var(--background)] focus-visible:-outline-offset-2"
                   style={{
                     backgroundColor: notification.read
                       ? "transparent"
                       : "rgba(var(--accent-gold-rgb), 0.05)",
                   }}
                   onClick={() => {
-                    markAsRead(notification.id);
+                    if (!notification.read) markAsRead(notification.id);
                     if (notification.link) {
                       setOpen(false);
                       router.push(notification.link);
                     }
                   }}
                 >
-                  <div className="flex gap-2">
-                    <div className="mt-0.5 shrink-0">
+                    <span className="mt-0.5 shrink-0">
                       {getNotificationIcon(notification.type)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-0.5 flex flex-wrap items-center gap-1">
-                            <p
-                              className="text-[0.875rem] text-[var(--text-primary)]"
+                    </span>
+                    <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                            <span
+                              id={`notification-title-${notification.id}`}
+                              className="block text-sm text-[var(--text-primary)]"
                               style={{ fontWeight: notification.read ? 500 : 700 }}
                             >
                               {notification.title}
-                            </p>
+                              {!notification.read && <span className="sr-only"> (unread)</span>}
+                            </span>
                             <span
-                              className="inline-flex items-center rounded-full border border-solid px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-[0.04em]"
+                              className="mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium"
                               style={getOriginStyles(notification)}
                             >
                               {getOriginLabel(notification)}
                             </span>
-                          </div>
-                        </div>
-                        <Tooltip title="Delete">
-                          <span className="-mt-1 inline-flex">
-                            <IconButton
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteNotification(notification.id);
-                              }}
-                              ariaLabel="Delete notification"
-                              icon={<X className="w-4 h-4 opacity-50 hover:opacity-100" />}
-                            />
-                          </span>
-                        </Tooltip>
-                      </div>
-                      <p className="mt-0.5 text-[0.8125rem] text-[var(--text-secondary)]">
+                      <span id={`notification-description-${notification.id}`} className="mt-2 block text-sm leading-relaxed text-[var(--text-secondary)]">
                         {notification.description}
-                      </p>
+                      </span>
                       {getSenderLabel(notification) && (
-                        <p className="mt-1 text-[0.75rem] text-[var(--text-secondary)]">
+                        <span className="mt-2 block text-xs text-[var(--text-secondary)]">
                           {notification.origin === "system"
                             ? "Triggered by "
                             : "From "}
                           {getSenderLabel(notification)}
-                        </p>
+                        </span>
                       )}
-                      <p className="mt-0.5 text-[0.75rem] text-[var(--text-secondary)]">
+                      <span className="mt-1 block text-xs text-[var(--text-secondary)]">
                         {formatTimestamp(notification.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                {index < notifications.length - 1 && (
-                  <hr className="border-[var(--border)]" />
-                )}
-              </div>
-            ))
+                      </span>
+                    </span>
+                </button>
+                <IconButton variant="ghost" size="sm" onClick={() => deleteNotification(notification.id)} ariaLabel={`Delete notification: ${notification.title}`} icon={<X className="h-4 w-4" aria-hidden="true" />} className="!absolute right-2 top-2 !h-11 !w-11 !min-h-11 !min-w-11" />
+              </li>
+            ))}
+            </ul>
           )}
         </div>
       </Drawer>

@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 import { JXBox, JXButton, JXDivider, JXAvatar } from "@jacxishippingorg/jx-ui-react";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import Tooltip from '@/components/design-system/Tooltip';
@@ -281,42 +282,24 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
 	return (
 		<>
 			{/* Mobile Drawer */}
-			<AnimatePresence>
-				{mobileOpen && (
-					<div className="fixed inset-0 z-[1030] md:hidden" role="presentation">
-						<motion.div
-							aria-hidden="true"
-							className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							exit={{ opacity: 0 }}
-							onClick={onMobileClose}
-						/>
-						<motion.aside
-							role="dialog"
-							aria-modal="true"
-							aria-label="Navigation menu"
-							initial={{ x: '-100%' }}
-							animate={{ x: 0 }}
-							exit={{ x: '-100%' }}
-							transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-							className="absolute bottom-0 left-0 top-0 flex w-[min(300px,85vw)] flex-col overflow-hidden border-r border-[var(--border)] text-[var(--text-primary)] shadow-[0_10px_30px_rgba(var(--text-primary-rgb),0.2)]"
-							style={{
-								background: 'var(--panel)',
-							}}
-						>
-							<SidebarContent
-								pathname={pathname}
-								session={session}
-								adminCollapsed={adminCollapsed}
-								onToggleAdminCollapsed={toggleAdminCollapsed}
-								onNavClick={onMobileClose}
-								isMobile
-							/>
-						</motion.aside>
-					</div>
-				)}
-			</AnimatePresence>
+			<Dialog open={mobileOpen} onClose={() => onMobileClose?.()} id="dashboard-mobile-navigation" className="fixed inset-0 z-[1030] md:hidden" aria-label="Navigation menu">
+				<DialogBackdrop transition className="absolute inset-0 bg-black/50 transition-opacity duration-200 data-closed:opacity-0 motion-reduce:transition-none" />
+				<DialogPanel
+					as="aside"
+					transition
+					className="absolute bottom-0 left-0 top-0 flex w-[min(300px,85vw)] flex-col overflow-hidden border-r border-[var(--border)] text-[var(--text-primary)] shadow-[0_10px_30px_rgba(var(--text-primary-rgb),0.2)] transition-transform duration-200 data-closed:-translate-x-full motion-reduce:transition-none"
+					style={{ background: 'var(--panel)' }}
+				>
+					<SidebarContent
+						pathname={pathname}
+						session={session}
+						adminCollapsed={adminCollapsed}
+						onToggleAdminCollapsed={toggleAdminCollapsed}
+						onNavClick={onMobileClose}
+						isMobile
+					/>
+				</DialogPanel>
+			</Dialog>
 
 			{/* Desktop Sidebar */}
 			<aside
@@ -366,12 +349,12 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 	const badgeStyles: Record<BadgeColor, { background: string; color: string; border: string }> = {
 		warning: {
 			background: 'rgba(var(--warning-rgb), 0.15)',
-			color: 'var(--warning)',
+			color: 'var(--warning-dark)',
 			border: '1px solid rgba(var(--warning-rgb), 0.3)',
 		},
 		error: {
 			background: 'rgba(var(--error-rgb), 0.15)',
-			color: 'var(--error)',
+			color: 'var(--error-dark)',
 			border: '1px solid rgba(var(--error-rgb), 0.3)',
 		},
 	};
@@ -386,25 +369,20 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 			onFocus={handlePrefetch}
 			aria-current={active ? 'page' : undefined}
 			className={[
-				'group relative flex w-full items-center rounded-lg transition-all duration-150',
+				'group relative flex min-h-11 w-full items-center rounded-lg transition-colors duration-150 md:min-h-9',
 				collapsed
 					? isCompact
-						? 'mx-1 my-0.5 justify-center px-1.5 py-1'
-						: 'mx-1 my-0.5 justify-center px-2 py-2'
+						? 'my-0.5 justify-center px-1.5 py-1'
+						: 'my-0.5 justify-center px-2 py-2'
 					: isCompact
-						? 'mx-1.5 my-0.5 px-2.5 py-1.5'
-						: 'mx-2 my-1 px-3 py-2',
+						? 'my-0.5 px-2.5 py-1.5 md:min-h-8'
+						: 'my-1 px-3 py-2',
 				active
 					? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
 					: 'text-[var(--text-secondary)] hover:bg-[rgba(var(--accent-gold-rgb),0.08)] hover:text-[var(--text-primary)]',
 			].join(' ')}
 		>
-			{active && (
-				<span
-					aria-hidden="true"
-					className="absolute bottom-1 left-0 top-1 w-1 rounded-r-[2px] bg-[var(--accent-gold)]"
-				/>
-			)}
+			{collapsed && <span className="sr-only">{item.name}</span>}
 			<span
 				className={[
 					'flex shrink-0 items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]',
@@ -503,6 +481,8 @@ function filterNavigationItems(items: NavigationItem[], role?: string) {
 
 function NavSection({ title, items, role, isActive, badgeMap, onNavClick, collapsed }: NavSectionProps) {
 	const SectionIcon = title ? sectionIcons[title] : undefined;
+	const visibleItems = filterNavigationItems(items, role);
+	if (visibleItems.length === 0) return null;
 
 	return (
 		<div className="mb-0.5">
@@ -517,8 +497,8 @@ function NavSection({ title, items, role, isActive, badgeMap, onNavClick, collap
 			{title && collapsed && (
 				<JXDivider className="my-1.5 mx-2.5 !border-[var(--border)]" />
 			)}
-			<ul className="py-0">
-				{filterNavigationItems(items, role).map((item) => (
+			<ul className="px-2 py-0">
+				{visibleItems.map((item) => (
 					<li key={item.name}>
 						<NavItem
 							item={item}
@@ -553,12 +533,13 @@ function CollapsibleAdminSection({
 }) {
 	const visibleItems = filterNavigationItems(items, role);
 	const SectionIcon = sectionIcons.Admin;
+	if (visibleItems.length === 0) return null;
 
 	if (isSidebarCollapsed) {
 		return (
 			<div className="mb-0.5">
 				<JXDivider className="my-1.5 mx-2.5 !border-[var(--border)]" />
-				<ul className="py-0">
+				<ul className="px-2 py-0">
 					{visibleItems.map((item) => (
 						<li key={item.name}>
 							<NavItem
@@ -603,7 +584,7 @@ function CollapsibleAdminSection({
 						transition={{ duration: 0.2 }}
 						className="overflow-hidden"
 					>
-						<ul className="py-0">
+						<ul className="px-2 py-0">
 							{visibleItems.map((item) => (
 								<li key={item.name}>
 									<NavItem
@@ -710,22 +691,14 @@ function SidebarContent({
 						onClick={onNavClick}
 						aria-label="Close menu"
 						style={{ fontFamily: 'inherit' }}
-						className="!h-8 !w-8 !min-h-0 !min-w-0 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.3)] hover:!text-[var(--text-primary)] !shadow-none"
+						className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.3)] hover:!text-[var(--text-primary)] !shadow-none"
 					>
 						<X className="h-5 w-5" />
 					</JacxiButton>
 				</JXBox>
 			)}
 
-			{/* Navigation - scrollable. Vertical scroll only: the nav links
-			    are `w-full` plus horizontal margins, so they overflow the
-			    container sideways; with `overflow-auto` that produced a
-			    horizontal scrollbar at the bottom of this area, just above
-			    the profile card — and the global scrollbar thumb is gold
-			    (globals.css `::-webkit-scrollbar-thumb` gradient resolves
-			    to hsl(45 63% 52%)), so it read as a thick gold stripe.
-			    `overflow-x-hidden` removes that scrollbar entirely. */}
-			<div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-1 py-3">
+			<nav aria-label={isMobile ? 'Mobile workspace' : 'Workspace'} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-1 py-3">
 				{/* Main */}
 				<NavSection items={mainNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
 
@@ -747,7 +720,7 @@ function SidebarContent({
 				{/* Admin / Internal Section */}
 				<CollapsibleAdminSection items={adminNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={adminCollapsed} onToggleCollapsed={onToggleAdminCollapsed} isSidebarCollapsed={collapsed} isMobile={isMobile} />
 
-			</div>
+			</nav>
 			{collapsed ? (
 				<JXBox
 					padding="none"
