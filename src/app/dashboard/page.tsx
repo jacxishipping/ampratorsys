@@ -743,7 +743,7 @@ export default async function DashboardPage() {
                 heavier workflow-scan query completes */}
             <Suspense
                 fallback={
-                    <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                    <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-[0_1px_3px_rgba(var(--text-primary-rgb),0.04)]">
                         <div className="mb-3 h-4 w-40 animate-pulse rounded bg-[var(--border)]" />
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {Array.from({ length: 4 }).map((_, index) => (

@@ -19,7 +19,6 @@ export function DashboardSurface({ children, className, noPadding = false }: Das
 				'dashboard-surface relative mx-auto flex w-full max-w-[1380px] flex-col gap-4 px-4 pt-4 pb-24 sm:px-5 md:gap-5 md:px-8 md:pb-5 lg:gap-6',
 				'text-[var(--text-primary)]',
 				'min-w-0 overflow-hidden',
-				'animate-fade-in-up',
 				noPadding && 'px-0 sm:px-0',
 				className,
 			)}
@@ -140,7 +139,7 @@ export function DashboardPanel({
 				className,
 			)}
 			style={{
-				boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(var(--text-primary-rgb), 0.05)',
+				boxShadow: '0 1px 3px rgba(var(--text-primary-rgb), 0.04), 0 10px 24px rgba(var(--text-primary-rgb), 0.05)',
 				maxWidth: '100%',
 				fontFamily: 'inherit',
 			}}

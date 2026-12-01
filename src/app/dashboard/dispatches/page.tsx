@@ -413,11 +413,11 @@ export default function DispatchesPage() {
           <StatusFilterPills
             options={[
               { value: '', label: 'All Statuses' },
-              { value: 'PENDING', label: 'Pending', color: '#9CA3AF' },
-              { value: 'DISPATCHED', label: 'Dispatched', color: '#F59E0B' },
-              { value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#6366F1' },
-              { value: 'COMPLETED', label: 'Completed', color: '#10B981' },
-              { value: 'CANCELLED', label: 'Cancelled', color: '#EF4444' },
+              { value: 'PENDING', label: 'Pending', color: 'var(--text-secondary)' },
+              { value: 'DISPATCHED', label: 'Dispatched', color: 'var(--warning)' },
+              { value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: 'var(--info)' },
+              { value: 'COMPLETED', label: 'Completed', color: 'var(--success)' },
+              { value: 'CANCELLED', label: 'Cancelled', color: 'var(--error)' },
             ]}
             selectedValue={statusFilter}
             onSelect={(val) => {

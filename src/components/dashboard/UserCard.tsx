@@ -165,7 +165,7 @@ export default function UserCard({
           {user.createdAt && (
             <div
               className="mt-2 pt-2"
-              style={{ borderTop: "1px solid rgba(255,255,255,0.03)" }}
+              style={{ borderTop: "1px solid var(--border)" }}
             >
               <span className="text-xs text-[var(--text-secondary)]">
                 Joined {new Date(user.createdAt).toLocaleDateString()}

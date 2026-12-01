@@ -403,7 +403,7 @@ export default function DashboardOperationsChart({
                 return (
                   <div
                     key={item.name}
-                    className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-gold-rgb),0.4)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+                    className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-gold-rgb),0.4)] hover:shadow-[0_8px_24px_rgba(var(--text-primary-rgb),0.08)]"
                   >
                     <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                       <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />

@@ -448,7 +448,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
               <div><span className="block text-[0.875rem] font-medium text-[var(--text-primary)]">{
                   <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
                     <div style={{display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-                      <span style={{height: 22, fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.02em', backgroundColor: actionMeta.color, color: actionMeta.textColor, border: '1px solid rgba(255,255,255,0.06)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{actionMeta.label}</span>
+                      <span style={{height: 22, fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.02em', backgroundColor: actionMeta.color, color: actionMeta.textColor}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{actionMeta.label}</span>
                     </div>
                     <p style={{color: 'var(--text-primary)', fontWeight: 500}} className="text-[0.875rem]">
                       {log.description}

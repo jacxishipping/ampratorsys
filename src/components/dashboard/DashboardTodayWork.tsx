@@ -4,17 +4,17 @@ import { JacxiButton } from '@/components/design-system/JacxiButton';
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { 
-  AlertTriangle, 
-  Bot, 
-  FileUp, 
-  PackagePlus, 
-  Receipt, 
-  Ship, 
-  Truck, 
-  PanelRightOpen, 
-  MessageSquare, 
-  Route, 
+import {
+  AlertTriangle,
+  Bot,
+  FileUp,
+  PackagePlus,
+  Receipt,
+  Ship,
+  Truck,
+  PanelRightOpen,
+  MessageSquare,
+  Route,
   ChevronRight,
   Sparkles
 } from 'lucide-react';
@@ -23,14 +23,14 @@ import { Button, CopyButton, EmptyState } from '@/components/design-system';
 import { hasPermission } from '@/lib/rbac';
 import ShipmentQuickPeek from '@/components/dashboard/ShipmentQuickPeek';
 import ContainerQuickPeek from '@/components/dashboard/ContainerQuickPeek';
-import { 
-  CustomerNotificationModal, 
-  type CustomerNotificationPayload 
+import {
+  CustomerNotificationModal,
+  type CustomerNotificationPayload
 } from '@/components/dashboard/CustomerNotificationModal';
-import { 
-  RolePerspectiveSwitcher, 
-  type DashboardPerspective, 
-  DASHBOARD_PERSPECTIVES 
+import {
+  RolePerspectiveSwitcher,
+  type DashboardPerspective,
+  DASHBOARD_PERSPECTIVES
 } from '@/components/dashboard/RolePerspectiveSwitcher';
 
 export type TodayWorkItem = {
@@ -71,7 +71,6 @@ function formatActivityTime(value: string) {
   if (Number.isNaN(date.getTime())) {
     return 'Recently';
   }
-
   return date.toLocaleString();
 }
 
@@ -103,7 +102,6 @@ export default function DashboardTodayWork({
 
   const displayedWorkItems = useMemo(() => {
     if (perspective === 'all') return workItems;
-
     return [...workItems].sort((a, b) => {
       const aText = `${a.title} ${a.subtitle} ${a.detail} ${a.severityLabel}`.toLowerCase();
       const bText = `${b.title} ${b.subtitle} ${b.detail} ${b.severityLabel}`.toLowerCase();
@@ -130,39 +128,19 @@ export default function DashboardTodayWork({
 
   const visibleQuickActions = [
     hasPermission(role, 'shipments:manage')
-      ? {
-          label: 'Create Shipment',
-          href: '/dashboard/shipments/new',
-          icon: <PackagePlus className="h-4 w-4" />,
-        }
+      ? { label: 'Create Shipment', href: '/dashboard/shipments/new', icon: <PackagePlus className="h-4 w-4" /> }
       : null,
     hasPermission(role, 'containers:manage')
-      ? {
-          label: 'Add Container',
-          href: '/dashboard/containers/new',
-          icon: <Ship className="h-4 w-4" />,
-        }
+      ? { label: 'Add Container', href: '/dashboard/containers/new', icon: <Ship className="h-4 w-4" /> }
       : null,
     hasPermission(role, 'dispatches:manage')
-      ? {
-          label: 'Open Dispatches',
-          href: '/dashboard/dispatches',
-          icon: <Truck className="h-4 w-4" />,
-        }
+      ? { label: 'Open Dispatches', href: '/dashboard/dispatches', icon: <Truck className="h-4 w-4" /> }
       : null,
     hasPermission(role, 'invoices:manage')
-      ? {
-          label: 'Create Invoice',
-          href: '/dashboard/invoices/new',
-          icon: <Receipt className="h-4 w-4" />,
-        }
+      ? { label: 'Create Invoice', href: '/dashboard/invoices/new', icon: <Receipt className="h-4 w-4" /> }
       : null,
     hasPermission(role, 'finance:manage')
-      ? {
-          label: 'Upload Price List',
-          href: '/dashboard/finance/companies',
-          icon: <FileUp className="h-4 w-4" />,
-        }
+      ? { label: 'Upload Price List', href: '/dashboard/finance/companies', icon: <FileUp className="h-4 w-4" /> }
       : null,
   ].filter(Boolean) as Array<{ label: string; href: string; icon: ReactNode }>;
 
@@ -171,36 +149,28 @@ export default function DashboardTodayWork({
       label: 'Urgent Work',
       value: displayedWorkItems.length,
       detail: displayedWorkItems.length > 0 ? 'Open exceptions in view' : 'No operational exceptions',
-      tone: displayedWorkItems.length > 0
-        ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+      tone: displayedWorkItems.length > 0 ? 'error' : 'success',
       href: '#top-exceptions-list',
     },
     {
       label: 'Overdue Invoices',
       value: overdueInvoicesCount,
       detail: overdueInvoicesCount > 0 ? 'Payment follow-up needed' : 'No overdue invoices',
-      tone: overdueInvoicesCount > 0
-        ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+      tone: overdueInvoicesCount > 0 ? 'error' : 'success',
       href: '/dashboard/invoices?status=OVERDUE',
     },
     {
       label: 'Pending Invoices',
       value: pendingInvoicesCount,
       detail: pendingInvoicesCount > 0 ? 'Awaiting payment or review' : 'No pending invoices',
-      tone: pendingInvoicesCount > 0
-        ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+      tone: pendingInvoicesCount > 0 ? 'warning' : 'success',
       href: '/dashboard/invoices?status=PENDING',
     },
     {
       label: 'AI Failures',
       value: failedAiJobsCount,
       detail: failedAiJobsCount > 0 ? 'Check AI logs/settings' : 'AI jobs healthy',
-      tone: failedAiJobsCount > 0
-        ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+      tone: failedAiJobsCount > 0 ? 'error' : 'success',
       href: '/dashboard/ai-logs',
     },
   ];
@@ -210,7 +180,7 @@ export default function DashboardTodayWork({
       return [baseFocusCards[1], baseFocusCards[2], baseFocusCards[0], baseFocusCards[3]];
     }
     return baseFocusCards;
-  }, [baseFocusCards, perspective]);
+  }, [perspective]);
 
   const handleOpenNotification = (e: React.MouseEvent, item: TodayWorkItem) => {
     e.preventDefault();
@@ -260,13 +230,19 @@ export default function DashboardTodayWork({
           <Link
             key={card.label}
             href={card.href}
-            className="group min-h-[72px] rounded-xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)]"
+            className="group min-h-[72px] rounded-xl border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5 shadow-[0_1px_3px_rgba(var(--text-primary-rgb),0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:shadow-[0_8px_24px_rgba(var(--text-primary-rgb),0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)]"
           >
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
                 {card.label}
               </span>
-              <span className={`rounded-md px-1.5 py-0.5 text-lg font-semibold tabular-nums ${card.tone}`}>{card.value}</span>
+              <span className={`rounded-md px-1.5 py-0.5 text-lg font-semibold tabular-nums ${
+                card.tone === 'error'
+                  ? 'bg-[rgba(var(--error-rgb),0.12)] text-[var(--error)]'
+                  : card.tone === 'warning'
+                    ? 'bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning)]'
+                    : 'bg-[rgba(var(--success-rgb),0.12)] text-[var(--success)]'
+              }`}>{card.value}</span>
             </div>
             <div className="mt-0.5 truncate text-[10px] text-[var(--text-secondary)]">{card.detail}</div>
           </Link>
@@ -279,7 +255,7 @@ export default function DashboardTodayWork({
           <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--text-secondary)] flex items-center gap-1.5">
             <span>Exceptions ({displayedWorkItems.length})</span>
             {perspective !== 'all' && (
-              <span 
+              <span
                 className="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-normal uppercase"
                 style={{ backgroundColor: activePerspectiveMeta.badgeBg, color: activePerspectiveMeta.color }}
               >
@@ -323,7 +299,10 @@ export default function DashboardTodayWork({
                     href={item.href}
                     className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--panel)]"
                   >
-                    <div className={`rounded-lg p-2 shrink-0 ${isHigh ? 'bg-red-500/10 text-red-500' : 'bg-amber-500/10 text-amber-500'}`}>
+                    <div className={`rounded-lg p-2 shrink-0 ${isHigh
+                      ? 'bg-[rgba(var(--error-rgb),0.12)] text-[var(--error)]'
+                      : 'bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]'
+                    }`}>
                       <AlertTriangle className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -335,7 +314,9 @@ export default function DashboardTodayWork({
                           {item.title}
                         </span>
                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                          isHigh ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                          isHigh
+                            ? 'bg-[rgba(var(--error-rgb),0.12)] text-[var(--error)] border border-[rgba(var(--error-rgb),0.25)]'
+                            : 'bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)] border border-[rgba(var(--warning-rgb),0.25)]'
                         }`}>
                           {item.severityLabel}
                         </span>
@@ -362,7 +343,6 @@ export default function DashboardTodayWork({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      {/* 1. Quick Peek Drawer Trigger */}
                       {hasShipmentOrContainer && (
                         <JacxiButton
                           type="button"
@@ -378,7 +358,6 @@ export default function DashboardTodayWork({
                         </JacxiButton>
                       )}
 
-                      {/* 2. Contextual Action: Create transit, reassign dispatch, or track route */}
                       {item.type === 'released' && item.shipmentId && (
                         <Link
                           href={`/dashboard/transits/new?shipmentId=${item.shipmentId}`}
@@ -393,7 +372,7 @@ export default function DashboardTodayWork({
                       {item.type === 'dispatch' && (
                         <Link
                           href="/dashboard/dispatches"
-                          className="flex min-h-11 items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 transition-colors hover:bg-amber-500/20 dark:text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
+                          className="flex min-h-11 items-center gap-1 rounded-lg border border-[rgba(var(--warning-rgb),0.3)] bg-[rgba(var(--warning-rgb),0.08)] px-2.5 py-1 text-xs font-semibold text-[var(--warning-dark)] transition-colors hover:bg-[rgba(var(--warning-rgb),0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
                           title="Open Dispatch operations"
                         >
                           <Truck className="h-3.5 w-3.5" />
@@ -404,7 +383,7 @@ export default function DashboardTodayWork({
                       {item.type === 'container' && (
                         <Link
                           href={item.href}
-                          className="flex min-h-11 items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-500/20 dark:text-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
+                          className="flex min-h-11 items-center gap-1 rounded-lg border border-[rgba(var(--info-rgb),0.3)] bg-[rgba(var(--info-rgb),0.08)] px-2.5 py-1 text-xs font-semibold text-[var(--info-dark)] transition-colors hover:bg-[rgba(var(--info-rgb),0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2"
                           title="Track Ocean Route"
                         >
                           <Ship className="h-3.5 w-3.5" />
@@ -412,7 +391,6 @@ export default function DashboardTodayWork({
                         </Link>
                       )}
 
-                      {/* 3. Customer Notification / Nudge Modal */}
                       <JacxiButton
                         type="button"
                         variant="outline"
@@ -420,12 +398,11 @@ export default function DashboardTodayWork({
                         title="Send SMS/WhatsApp notification or nudge"
                         aria-label="Send notification"
                         style={{ fontFamily: 'inherit' }}
-                          className="!inline-flex !min-h-11 !min-w-11 !items-center !justify-center !rounded-lg !border !border-[var(--border)] !bg-transparent !p-1.5 !text-xs !text-[var(--text-secondary)] shadow-none transition-all duration-200 hover:!border-[var(--border-hover)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] cursor-pointer"
+                          className="!inline-flex !min-h-11 !min-w-11 !items-center !justify-center !rounded-lg !border !border-[var(--border)] !bg-transparent !p-1.5 !text-xs !text-[var(--text-secondary)] shadow-none transition-all duration-200 hover:!border-[var(--border)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] cursor-pointer"
                         >
                           <MessageSquare className="h-3.5 w-3.5" />
                         </JacxiButton>
 
-                      {/* 4. Full Page Navigation */}
                       <Link
                         href={item.href}
                         className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border)] p-1 text-[var(--text-secondary)] transition-all hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
@@ -443,7 +420,7 @@ export default function DashboardTodayWork({
         )}
       </div>
 
-      {/* Quick actions - horizontal compact row */}
+      {/* Quick actions */}
       <div>
         <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--text-secondary)]">
           Quick actions
@@ -464,7 +441,7 @@ export default function DashboardTodayWork({
         </div>
       </div>
 
-      {/* Recent activity - very compact */}
+      {/* Recent activity */}
       {recentActivity.length > 0 && (
         <div className="mt-4 border-t border-[var(--border)] pt-3">
           <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--text-secondary)]">
@@ -486,7 +463,6 @@ export default function DashboardTodayWork({
         </div>
       )}
 
-      {/* Drawers & Modals for 1-Click Operations */}
       <ShipmentQuickPeek
         shipmentId={peekShipmentId}
         open={Boolean(peekShipmentId)}

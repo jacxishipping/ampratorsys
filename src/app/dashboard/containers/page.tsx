@@ -801,15 +801,15 @@ export default function ContainersPage() {
           <StatusFilterPills
             options={[
               { value: 'all', label: 'All Statuses' },
-              { value: 'demurrage_risk', label: stats.demurrageRisk > 0 ? `Demurrage Risk (${stats.demurrageRisk})` : 'Demurrage Risk', color: '#EF4444' },
-              { value: 'CREATED', label: 'Created', color: '#6B7280' },
-              { value: 'WAITING_FOR_LOADING', label: 'Waiting for Loading', color: '#F59E0B' },
-              { value: 'LOADED', label: 'Loaded', color: '#3B82F6' },
-              { value: 'IN_TRANSIT', label: 'In Transit', color: '#6366F1' },
-              { value: 'ARRIVED_PORT', label: 'Arrived Port', color: '#10B981' },
-              { value: 'CUSTOMS_CLEARANCE', label: 'Customs', color: '#F97316' },
-              { value: 'RELEASED', label: 'Released', color: '#14B8A6' },
-              { value: 'CLOSED', label: 'Closed', color: '#4B5563' },
+              { value: 'demurrage_risk', label: stats.demurrageRisk > 0 ? `Demurrage Risk (${stats.demurrageRisk})` : 'Demurrage Risk', color: 'var(--error)' },
+              { value: 'CREATED', label: 'Created', color: 'var(--text-secondary)' },
+              { value: 'WAITING_FOR_LOADING', label: 'Waiting for Loading', color: 'var(--warning)' },
+              { value: 'LOADED', label: 'Loaded', color: 'var(--info)' },
+              { value: 'IN_TRANSIT', label: 'In Transit', color: 'var(--info)' },
+              { value: 'ARRIVED_PORT', label: 'Arrived Port', color: 'var(--success)' },
+              { value: 'CUSTOMS_CLEARANCE', label: 'Customs', color: 'var(--warning)' },
+              { value: 'RELEASED', label: 'Released', color: 'var(--success)' },
+              { value: 'CLOSED', label: 'Closed', color: 'var(--text-secondary)' },
             ]}
             selectedValue={statusFilter}
             onSelect={(val) => {
@@ -1027,7 +1027,7 @@ export default function ContainersPage() {
               }
               handleMenuClose();
             }}>
-            <Compass style={{ width: 16, height: 16, marginRight: 12, color: '#3B82F6' }} />
+            <Compass className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" style={{ marginRight: 12 }} />
             Track Ocean Route
           </AnchoredMenuItem>
           <AnchoredMenuItem onClick={() => {

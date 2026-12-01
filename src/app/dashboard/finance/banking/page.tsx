@@ -337,7 +337,7 @@ export default function BankingFinancePage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{row.description}</JXBox>
-              <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+              <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--info-rgb), 0.12)', color: 'var(--info-dark)', border: '1px solid rgba(var(--info-rgb), 0.22)', textTransform: 'uppercase'}}>
                 Bank Import
               </JXBox>
             </JXBox>
@@ -362,7 +362,7 @@ export default function BankingFinancePage() {
         header: 'Amount',
         align: 'right',
         render: (_, row) => (
-          <span style={{ color: row.type === 'DEBIT' ? 'var(--error)' : '#16a34a', fontWeight: 700 }}>
+          <span style={{ color: row.type === 'DEBIT' ? 'var(--error)' : 'var(--success)', fontWeight: 700 }}>
             {/* Money direction (Round 3 F4): DEBIT is money out (−, red),
                 CREDIT is money in (+, green). */}
             {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
