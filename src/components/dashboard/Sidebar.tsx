@@ -340,8 +340,6 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 	const active = isActive(item.href);
 	const router = useRouter();
 
-	// Prefetch on hover/focus so the target route's chunk and data are ready
-	// before the click, making navigation feel instant after first visit.
 	const handlePrefetch = () => {
 		router.prefetch(item.href);
 	};
@@ -465,9 +463,6 @@ function isNavigationItemActive(pathname: string, href: string) {
 		return pathname === href;
 	}
 
-	// Match the item itself or a real sub-route of it. A plain startsWith
-	// would also match sibling routes such as /dashboard/tracking-diagnostics
-	// when checking /dashboard/tracking, highlighting two nav items at once.
 	return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -768,7 +763,7 @@ function SidebarContent({
 								onClick={() => signOut({ callbackUrl: '/auth/signin' })}
 								aria-label="Sign out"
 								style={{ fontFamily: 'inherit' }}
-								className="!h-8 !w-8 !min-h-8 !min-w-8 !rounded-md !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(239,68,68,0.1)] hover:!text-[var(--error,#ef4444)] !shadow-none"
+								className="!h-8 !w-8 !min-h-8 !min-w-8 !rounded-md !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--error-rgb),0.1)] hover:!text-[var(--error)] !shadow-none"
 							>
 								<LogOut className="h-[18px] w-[18px]" />
 							</JacxiButton>
