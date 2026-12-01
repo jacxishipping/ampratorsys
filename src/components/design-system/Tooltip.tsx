@@ -4,10 +4,13 @@ import {
   cloneElement,
   isValidElement,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactElement,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { JXBox } from '@jacxishippingorg/jx-ui-react';
 
 /**
@@ -45,20 +48,38 @@ export interface TooltipProps {
   wrapperClassName?: string;
 }
 
-const placementClasses: Record<TooltipPlacement, string> = {
-  top: 'bottom-full left-1/2 mb-2 -translate-x-1/2',
-  'top-start': 'bottom-full left-0 mb-2',
-  'top-end': 'bottom-full right-0 mb-2',
-  bottom: 'top-full left-1/2 mt-2 -translate-x-1/2',
-  'bottom-start': 'top-full left-0 mt-2',
-  'bottom-end': 'top-full right-0 mt-2',
-  left: 'right-full top-1/2 mr-2 -translate-y-1/2',
-  'left-start': 'right-full top-0 mr-2',
-  'left-end': 'right-full bottom-0 mr-2',
-  right: 'left-full top-1/2 ml-2 -translate-y-1/2',
-  'right-start': 'left-full top-0 ml-2',
-  'right-end': 'left-full bottom-0 ml-2',
-};
+function tooltipPosition(placement: TooltipPlacement, rect: DOMRect): CSSProperties {
+  const gap = 8;
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+
+  switch (placement) {
+    case 'top':
+      return { top: rect.top - gap, left: centerX, transform: 'translate(-50%, -100%)' };
+    case 'top-start':
+      return { top: rect.top - gap, left: rect.left, transform: 'translateY(-100%)' };
+    case 'top-end':
+      return { top: rect.top - gap, left: rect.right, transform: 'translate(-100%, -100%)' };
+    case 'bottom':
+      return { top: rect.bottom + gap, left: centerX, transform: 'translateX(-50%)' };
+    case 'bottom-start':
+      return { top: rect.bottom + gap, left: rect.left };
+    case 'bottom-end':
+      return { top: rect.bottom + gap, left: rect.right, transform: 'translateX(-100%)' };
+    case 'left':
+      return { top: centerY, left: rect.left - gap, transform: 'translate(-100%, -50%)' };
+    case 'left-start':
+      return { top: rect.top, left: rect.left - gap, transform: 'translateX(-100%)' };
+    case 'left-end':
+      return { top: rect.bottom, left: rect.left - gap, transform: 'translate(-100%, -100%)' };
+    case 'right':
+      return { top: centerY, left: rect.right + gap, transform: 'translateY(-50%)' };
+    case 'right-start':
+      return { top: rect.top, left: rect.right + gap };
+    case 'right-end':
+      return { top: rect.bottom, left: rect.right + gap, transform: 'translateY(-100%)' };
+  }
+}
 
 const arrowClasses: Record<TooltipPlacement, string> = {
   top: 'top-full left-1/2 -translate-x-1/2 -mt-[5px]',
@@ -85,6 +106,8 @@ export default function Tooltip({
   wrapperClassName,
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
   const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -94,6 +117,24 @@ export default function Tooltip({
       if (hideTimer.current) clearTimeout(hideTimer.current);
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (!visible) return;
+
+    const update = () => {
+      const anchor = anchorRef.current;
+      if (!anchor) return;
+      setAnchorRect(anchor.getBoundingClientRect());
+    };
+
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, true);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', update, true);
+    };
+  }, [visible]);
 
   const show = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -140,44 +181,49 @@ export default function Tooltip({
       } as Partial<unknown>)
     : children;
 
+  const tooltip =
+    visible && anchorRect
+      ? createPortal(
+          <span
+            role="tooltip"
+            className={[
+              'pointer-events-none fixed z-[1060] max-w-[300px] whitespace-normal rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-[0.8125rem] font-medium leading-[1.5] text-[var(--text-primary)] shadow-[0_8px_24px_rgba(var(--text-primary-rgb),0.08)]',
+              className,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            style={tooltipPosition(placement, anchorRect)}
+          >
+            {title}
+            {arrow && (
+              <span
+                aria-hidden="true"
+                className={[
+                  'absolute h-2.5 w-2.5 rotate-45 border-[var(--border)] bg-[var(--panel)]',
+                  arrowClasses[placement],
+                ].join(' ')}
+                style={{
+                  borderTopWidth: placement.startsWith('top') || placement.startsWith('right') ? 0 : undefined,
+                  borderLeftWidth: placement.startsWith('top') || placement.startsWith('left') ? 0 : undefined,
+                  borderBottomWidth: placement.startsWith('bottom') || placement.startsWith('left') ? 0 : undefined,
+                  borderRightWidth: placement.startsWith('bottom') || placement.startsWith('right') ? 0 : undefined,
+                }}
+              />
+            )}
+          </span>,
+          document.body,
+        )
+      : null;
+
   return (
     <span
+      ref={anchorRef}
       className={['relative inline-flex', wrapperClassName].filter(Boolean).join(' ')}
       onMouseEnter={show}
       onMouseLeave={hide}
     >
       {child}
-      {visible && (
-        <span
-          role="tooltip"
-          className={[
-            'pointer-events-none absolute z-[1060] max-w-[300px] rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-[0.8125rem] font-medium leading-[1.5] text-[var(--text-primary)] shadow-[0_12px_28px_rgba(var(--text-primary-rgb),0.12),0_4px_8px_rgba(var(--text-primary-rgb),0.08)]',
-            placementClasses[placement],
-            className,
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          {title}
-          {arrow && (
-            <span
-              aria-hidden="true"
-              className={[
-                'absolute h-2.5 w-2.5 rotate-45 border-[var(--border)] bg-[var(--panel)]',
-                arrowClasses[placement],
-              ].join(' ')}
-              style={{
-                // The rotated square's visible half is bounded by two edges;
-                // hide the two edges covered by the tooltip box itself.
-                borderTopWidth: placement.startsWith('top') || placement.startsWith('right') ? 0 : undefined,
-                borderLeftWidth: placement.startsWith('top') || placement.startsWith('left') ? 0 : undefined,
-                borderBottomWidth: placement.startsWith('bottom') || placement.startsWith('left') ? 0 : undefined,
-                borderRightWidth: placement.startsWith('bottom') || placement.startsWith('right') ? 0 : undefined,
-              }}
-            />
-          )}
-        </span>
-      )}
+      {tooltip}
     </span>
   );
 }
