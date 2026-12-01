@@ -447,12 +447,12 @@ export default function UserLedgerManagementPage() {
                   {row.description}
                 </p>
                 {isPending && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, #B45309)", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, var(--warning-dark))", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
                     Pending Invoice
                   </JXBox>
                 )}
                 {isInvoicePaid && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, #047857)", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, var(--success-dark))", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
                     Invoice Paid
                   </JXBox>
                 )}
@@ -538,7 +538,7 @@ export default function UserLedgerManagementPage() {
               <IconButton icon={<Edit className="h-5 w-5" />} ariaLabel="Edit transaction" variant="ghost" size="sm" onClick={() => openEditModal(row)} style={{color: "var(--accent-gold)"}} />
             </Tooltip>
             <Tooltip title="Delete transaction">
-              <IconButton icon={<Delete className="h-5 w-5" />} ariaLabel="Delete transaction" variant="ghost" size="sm" onClick={() => handleDeleteEntry(row.id)} style={{color: "#ef4444"}} />
+              <IconButton icon={<Delete className="h-5 w-5" />} ariaLabel="Delete transaction" variant="ghost" size="sm" onClick={() => handleDeleteEntry(row.id)} style={{color: "var(--error)"}} />
             </Tooltip>
           </JXBox>
         ),
@@ -810,7 +810,7 @@ export default function UserLedgerManagementPage() {
                   setFormData({ ...formData, amount: e.target.value })
                 } placeholder="0.00" inputProps={{ step: "0.01", min: "0.01" }} required />
                 {formData.amount ? (
-                  <p className="mt-0.5 text-[0.75rem]" style={{ color: '#22c55e' }}>
+                  <p className="mt-0.5 text-[0.75rem]" style={{ color: 'var(--success)' }}>
                     {(() => {
                       const amt = parseFloat(formData.amount) || 0;
                       const projected =

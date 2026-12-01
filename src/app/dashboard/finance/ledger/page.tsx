@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useSession } from 'next-auth/react';
 import { JXBox } from '@jacxishippingorg/jx-ui-react';
@@ -31,7 +31,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
 import { formatMoney as formatCurrency } from '@/lib/format';
 
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
+/** Bare input with the Jacxi field look (no label) â€” search fields, table-cell editors. */
 const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
   { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
   ref,
@@ -388,7 +388,7 @@ export default function LedgerPage() {
   };
 
   // Balance reads neutral; only a genuinely negative (overdrawn) balance
-  // reads red. (Round 3 F4 — money-direction display fix.)
+  // reads red. (Round 3 F4 â€” money-direction display fix.)
   const getBalanceColor = (balance: number) => {
     if (balance < 0) return 'var(--error)';
     if (balance === 0) return 'var(--text-secondary)';
@@ -420,7 +420,7 @@ export default function LedgerPage() {
             width: '18%',
             render: (_: unknown, row: LedgerEntry) => (
               <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
-                {row.user?.name || row.user?.email || '—'}
+                {row.user?.name || row.user?.email || 'â€”'}
               </span>
             ),
           },
@@ -455,17 +455,17 @@ export default function LedgerPage() {
                 {normalizeShipmentReference(row)}
               </p>
               {isBankImport && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--info-rgb), 0.12)', color: 'var(--info)', border: '1px solid rgba(var(--info-rgb), 0.22)', textTransform: 'uppercase'}}>
                   Bank Import
                 </JXBox>
               )}
               {isPending && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--warning-rgb), 0.15)', color: 'var(--warning)', border: '1px solid rgba(var(--warning-rgb), 0.3)', textTransform: 'uppercase'}}>
                   Pending Invoice
                 </JXBox>
               )}
               {isInvoicePaid && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--success-rgb), 0.15)', color: 'var(--success)', border: '1px solid rgba(var(--success-rgb), 0.3)', textTransform: 'uppercase'}}>
                   Invoice Paid
                 </JXBox>
               )}
@@ -496,7 +496,7 @@ export default function LedgerPage() {
       align: 'center' as const,
       width: '15%',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)', color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e'}}>
+        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(var(--error-rgb), 0.1)' : 'rgba(var(--success-rgb), 0.1)', color: row.type === 'DEBIT' ? 'var(--error)' : 'var(--success)'}}>
           {row.type === 'DEBIT' ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
           {row.type}
         </JXBox>
@@ -509,10 +509,10 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
-          {/* Money direction (Round 3 F4): DEBIT is money out (−, red),
+        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: row.type === 'DEBIT' ? 'var(--error)' : 'var(--success)' }}>
+          {/* Money direction (Round 3 F4): DEBIT is money out (âˆ’, red),
               CREDIT is money in (+, green). */}
-          {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
+          {row.type === 'DEBIT' ? 'âˆ’' : '+'}{formatCurrency(row.amount)}
         </span>
       )
     },
@@ -807,3 +807,5 @@ export default function LedgerPage() {
     </ProtectedRoute>
   );
 }
+
+

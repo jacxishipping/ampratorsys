@@ -140,11 +140,11 @@ type BoardMode = 'flow' | 'dispatch' | 'container' | 'pipeline' | 'analytics';
 type FilterTag = 'all' | 'title_ok' | 'title_pending' | 'has_keys' | 'aging_alert';
 
 const PIPELINE_COLUMNS = [
-  { key: 'ON_HAND', label: 'Yard / Warehouse', color: '#F59E0B', desc: 'Vehicles received and ready for dispatch' },
-  { key: 'DISPATCHING', label: 'Inland Dispatch', color: '#3B82F6', desc: 'Assigned to carrier or in transit to port' },
-  { key: 'IN_TRANSIT', label: 'Ocean Container', color: '#6366F1', desc: 'Loaded into vessel container' },
-  { key: 'ARRIVED_PORT', label: 'Port & Customs', color: '#10B981', desc: 'Discharged at destination port' },
-  { key: 'DELIVERED', label: 'Delivered / Handover', color: '#14B8A6', desc: 'Final release and gatepass issued' },
+  { key: 'ON_HAND', label: 'Yard / Warehouse', color: 'var(--warning)', desc: 'Vehicles received and ready for dispatch' },
+  { key: 'DISPATCHING', label: 'Inland Dispatch', color: 'var(--info)', desc: 'Assigned to carrier or in transit to port' },
+  { key: 'IN_TRANSIT', label: 'Ocean Container', color: 'var(--info)', desc: 'Loaded into vessel container' },
+  { key: 'ARRIVED_PORT', label: 'Port & Customs', color: 'var(--success)', desc: 'Discharged at destination port' },
+  { key: 'DELIVERED', label: 'Delivered / Handover', color: 'var(--success)', desc: 'Final release and gatepass issued' },
 ];
 
 export default function OperationsBoardPage() {

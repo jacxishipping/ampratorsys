@@ -725,11 +725,11 @@ const confirmAction = useConfirmAction();
 						<StatusFilterPills
 							options={[
 								{ value: 'all', label: `All (${pagination.totalAll})` },
-								{ value: 'overdue', label: `Overdue (${stats.overdue})`, color: '#EF4444' },
-								{ value: 'pending', label: `Pending (${stats.pending})`, color: '#F59E0B' },
-								{ value: 'paid', label: `Paid (${stats.paid})`, color: '#10B981' },
-								{ value: 'draft', label: `Draft (${invoices.filter((i) => i.status === 'DRAFT').length})`, color: '#6B7280' },
-								{ value: 'cancelled', label: `Reversed (${invoices.filter((i) => i.status === 'CANCELLED').length})`, color: '#9CA3AF' },
+								{ value: 'overdue', label: `Overdue (${stats.overdue})`, color: 'var(--error)' },
+								{ value: 'pending', label: `Pending (${stats.pending})`, color: 'var(--warning)' },
+								{ value: 'paid', label: `Paid (${stats.paid})`, color: 'var(--success)' },
+								{ value: 'draft', label: `Draft (${invoices.filter((i) => i.status === 'DRAFT').length})`, color: 'var(--text-secondary)' },
+								{ value: 'cancelled', label: `Reversed (${invoices.filter((i) => i.status === 'CANCELLED').length})`, color: 'var(--text-secondary)' },
 							]}
 							selectedValue={statusFilter}
 							onSelect={(val) => setStatusFilter(val)}

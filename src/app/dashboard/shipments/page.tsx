@@ -483,7 +483,7 @@ export default function ShipmentsListPage() {
 						{ value: 'ON_HAND', label: 'On Hand', color: 'var(--accent-gold)' },
 						{ value: 'DISPATCHING', label: 'Dispatching', color: 'var(--warning)' },
 						{ value: 'IN_TRANSIT', label: 'In Transit', color: 'var(--info)' },
-						{ value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#8B5CF6' },
+						{ value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: 'var(--info)' },
 						{ value: 'DELIVERED', label: 'Delivered', color: 'var(--success)' },
 					]}
 					selectedValue={searchFilters.status || ''}
