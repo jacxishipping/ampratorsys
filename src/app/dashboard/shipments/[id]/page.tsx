@@ -642,7 +642,7 @@ function ShipmentDetailPageContent() {
   };
 
   const handleDelete = async () => {
-    if (!confirm('Are you sure you want to delete this shipment?')) {
+    if (!confirm('Are you sure you want to delete this shipment? This will also delete its ledger entries, invoices, and charges. This cannot be undone.')) {
       return;
     }
 
@@ -1376,7 +1376,11 @@ function ShipmentDetailPageContent() {
       {shipment && (
         <div className="block sm:hidden">
           <DashboardSurface>
-            <ShipmentMobileDetail shipment={shipment} onRefresh={refreshShipmentPage} />
+            <ShipmentMobileDetail
+              shipment={shipment}
+              onRefresh={refreshShipmentPage}
+              onDelete={canManageShipmentRecord ? handleDelete : undefined}
+            />
           </DashboardSurface>
         </div>
       )}

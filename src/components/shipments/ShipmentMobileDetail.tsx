@@ -25,6 +25,7 @@ import {
   User,
   Copy,
   ExternalLink,
+  Trash2,
 } from 'lucide-react';
 import { StatusBadge, Button, toast } from '@/components/design-system';
 import type { Shipment } from '@/components/shipments/shipment-detail-types';
@@ -32,6 +33,7 @@ import type { Shipment } from '@/components/shipments/shipment-detail-types';
 interface ShipmentMobileDetailProps {
   shipment: Shipment;
   onRefresh?: () => void;
+  onDelete?: () => void;
 }
 
 function formatDate(value: string | null | undefined) {
@@ -96,7 +98,7 @@ function DetailRow({ label, value, icon }: { label: string; value: string | Reac
   );
 }
 
-export default function ShipmentMobileDetail({ shipment, onRefresh }: ShipmentMobileDetailProps) {
+export default function ShipmentMobileDetail({ shipment, onRefresh, onDelete }: ShipmentMobileDetailProps) {
   const [copying, setCopying] = useState(false);
 
   const copyToClipboard = async (text: string, label: string) => {
@@ -463,6 +465,17 @@ export default function ShipmentMobileDetail({ shipment, onRefresh }: ShipmentMo
           </Link>
         </div>
       </div>
+
+      {onDelete && (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="w-full flex items-center justify-center gap-2 rounded-xl border border-[rgba(var(--error-rgb),0.35)] bg-[rgba(var(--error-rgb),0.08)] px-4 py-3 text-sm font-semibold text-[var(--error)] active:bg-[rgba(var(--error-rgb),0.16)] transition-colors"
+        >
+          <Trash2 className="h-4 w-4" />
+          Delete Shipment
+        </button>
+      )}
     </div>
   );
 }

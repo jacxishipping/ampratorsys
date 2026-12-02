@@ -9,6 +9,12 @@ import {
   validateBulkContainerAssignment,
   validateBulkShipmentStatusUpdate,
 } from '@/lib/shipment-workflow';
+import {
+  createShipmentDeleteScope,
+  deleteShipmentRecords,
+  mergeShipmentDeleteScopes,
+  recalculateShipmentDeleteBalances,
+} from '@/lib/shipment-delete';
 
 // POST: Bulk operations on shipments
 export async function POST(request: NextRequest) {
@@ -315,9 +321,28 @@ export async function POST(request: NextRequest) {
         break;
 
       case 'delete':
-        result = await prisma.shipment.deleteMany({
-          where: { id: { in: shipmentIds } },
-        });
+        if (!hasPermission(session.user?.role, 'shipments:manage')) {
+          return NextResponse.json(
+            { message: 'Forbidden: Shipment management permission required to delete shipments' },
+            { status: 403 }
+          );
+        }
+
+        result = await prisma.$transaction(async (tx) => {
+          const scope = createShipmentDeleteScope();
+          let deletedCount = 0;
+
+          for (const shipmentId of shipmentIds) {
+            const shipmentScope = await deleteShipmentRecords(tx, shipmentId);
+            if (shipmentScope) {
+              mergeShipmentDeleteScopes(scope, shipmentScope);
+              deletedCount += 1;
+            }
+          }
+
+          await recalculateShipmentDeleteBalances(tx, scope);
+          return { count: deletedCount };
+        }, { timeout: 30_000 });
         break;
 
       case 'export':

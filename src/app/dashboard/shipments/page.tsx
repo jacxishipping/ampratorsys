@@ -242,7 +242,9 @@ export default function ShipmentsListPage() {
 			fetchShipments();
 		} catch (error) {
 			console.error('Error deleting shipments:', error);
-			toast.error('Failed to delete shipments');
+			toast.error('Failed to delete shipments', {
+				description: error instanceof Error ? error.message : 'Please try again.',
+			});
 		}
 	};
 

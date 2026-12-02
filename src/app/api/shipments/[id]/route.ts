@@ -10,6 +10,7 @@ import { getShipmentWorkflowStage } from '@/lib/shipment-workflow-stage';
 import { sendShipmentWorkflowNotifications } from '@/lib/workflow-notifications';
 import { buildUnifiedShipmentTimeline } from '@/lib/shipment-timeline';
 import { calculateCompanyPaymentStatus } from '@/lib/company-payment-status';
+import { deleteShipment } from '@/lib/shipment-delete';
 
 type UpdateShipmentPayload = {
   userId?: string;
@@ -979,7 +980,11 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (error) {
-    // ... (error handling)
+    console.error('Error updating shipment:', error);
+    return NextResponse.json(
+      { message: 'Failed to update shipment. Please try again.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -1007,9 +1012,7 @@ export async function DELETE(
 
     const shipment = await prisma.shipment.findUnique({
       where: { id },
-      include: {
-        ledgerEntries: true,
-      },
+      select: { id: true },
     });
 
     if (!shipment) {
@@ -1019,34 +1022,19 @@ export async function DELETE(
       );
     }
 
-    // Check if shipment has ledger entries
-    if (shipment.ledgerEntries.length > 0) {
-      return NextResponse.json(
-        { 
-          message: 'Cannot delete shipment with financial records. Please delete ledger entries first or contact support.' 
-        },
-        { status: 400 }
-      );
-    }
-
-    await prisma.shipment.delete({
-      where: { id },
-    });
-
-    // Update container count if shipment was in a container
-    if (shipment.containerId) {
-      // Optimize performance by using atomic decrement instead of an O(N) count query
-      await prisma.container.update({
-        where: { id: shipment.containerId },
-        data: { currentCount: { decrement: 1 } }
-      });
-    }
+    await prisma.$transaction(async (tx) => {
+      await deleteShipment(tx, id);
+    }, { timeout: 15_000 });
 
     return NextResponse.json(
       { message: 'Shipment deleted successfully' },
       { status: 200 }
     );
   } catch (error) {
-    // ... (error handling)
+    console.error('Error deleting shipment:', error);
+    return NextResponse.json(
+      { message: 'Failed to delete shipment. Please try again.' },
+      { status: 500 }
+    );
   }
 }
