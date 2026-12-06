@@ -12,7 +12,7 @@ export const contentType = 'image/png';
 
 export default async function AppleIcon() {
   try {
-    const iconBuffer = await readFile(join(process.cwd(), siteBrandAssetFiles.favicon));
+    const iconBuffer = await readFile(join(process.cwd(), siteBrandAssetFiles.appleIcon));
     return new Response(iconBuffer, {
       headers: {
         'Content-Type': contentType,
