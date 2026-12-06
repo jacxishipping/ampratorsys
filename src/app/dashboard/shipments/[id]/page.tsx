@@ -372,51 +372,64 @@ function ShipmentDetailPageContent() {
     setLightbox({ images, index, title });
   };
 
+  const readDownloadError = async (response: Response, fallback: string) => {
+    try {
+      const data = await response.json();
+      return typeof data?.message === 'string' && data.message ? data.message : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  const saveBlobAsFile = (blob: Blob, filename: string) => {
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(downloadUrl);
+  };
+
   const downloadPhoto = async (url: string, index: number) => {
     const title = lightbox?.title ?? 'photo';
     const filename = `${title.replace(/\s+/g, '-')}-${index + 1}.jpg`;
     try {
       setDownloading(true);
       const response = await fetch(`/api/photos/download?url=${encodeURIComponent(url)}`);
-      if (!response.ok) throw new Error('Download failed');
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(downloadUrl);
+      if (!response.ok) {
+        throw new Error(await readDownloadError(response, 'Download failed'));
+      }
+      saveBlobAsFile(await response.blob(), filename);
     } catch (error) {
       console.error('Error downloading photo:', error);
-      toast.error('Failed to download photo', { description: 'Please try again' });
+      toast.error('Failed to download photo', {
+        description: error instanceof Error ? error.message : 'Please try again',
+      });
     } finally {
       setDownloading(false);
     }
   };
 
   const downloadAllPhotos = async (urls: string[], label: string) => {
+    const archiveName = `${label.replace(/\s+/g, '-')}-photos`;
     try {
       setDownloading(true);
       const response = await fetch('/api/photos/download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photos: urls, filename: `${label.replace(/\s+/g, '-')}-photos.zip` }),
+        body: JSON.stringify({ photos: urls, filename: archiveName }),
       });
-      if (!response.ok) throw new Error('Download failed');
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.download = `${label.replace(/\s+/g, '-')}-photos.zip`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(downloadUrl);
+      if (!response.ok) {
+        throw new Error(await readDownloadError(response, 'Download failed'));
+      }
+      saveBlobAsFile(await response.blob(), `${archiveName}.zip`);
     } catch (error) {
       console.error('Error downloading photos:', error);
-      toast.error('Failed to download photos', { description: 'Please try again' });
+      toast.error('Failed to download photos', {
+        description: error instanceof Error ? error.message : 'Please try again',
+      });
     } finally {
       setDownloading(false);
     }
