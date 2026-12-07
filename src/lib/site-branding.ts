@@ -17,10 +17,12 @@ export const DEFAULT_SITE_BRANDING: SiteBrandingConfig = {
 
 export const siteBrandAssets = {
   favicon: '/favicon.png',
+  appleIcon: '/apple-icon.png',
   headerLogo: '/amprator-logo-hd.png',
   mainLogo: '/amprator-logo.png',
 } as const;
 
 export const siteBrandAssetFiles = {
   favicon: 'public/favicon.png',
+  appleIcon: 'public/apple-icon.png',
 } as const;

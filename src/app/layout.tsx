@@ -29,11 +29,12 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: '/favicon.png', type: 'image/png' },
-      { url: '/icon', type: 'image/png', sizes: '512x512' },
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48 64x64 128x128 256x256', type: 'image/x-icon' },
+      { url: '/favicon.png', sizes: '512x512', type: 'image/png' },
+      { url: '/icon', sizes: '512x512', type: 'image/png' },
     ],
-    shortcut: ['/favicon.png'],
-    apple: [{ url: '/apple-icon', type: 'image/png', sizes: '180x180' }],
+    shortcut: ['/favicon.ico'],
+    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
